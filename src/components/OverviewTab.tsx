@@ -1,22 +1,33 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   calculateTradingDays,
+  DataSplitConfig,
+  EvaluatedChecks,
+  formatCompactRange,
   formatShortDate,
-  FOUR_CHECK_MATRIX,
+  formatShortRange,
+  getChartSplitFraction,
   HORIZON_START_DATE,
   OVERVIEW_DATA,
+  PolicyConfig,
   STANCE_SIMULATIONS,
   StanceId,
   TabId,
   WATCHLIST_ASSETS,
 } from '../data/terminalData';
 import { useElementWidth } from '../hooks/useElementWidth';
+import type { LiveAnalytics, LiveDataset } from '../lib/marketData';
 
 interface OverviewTabProps {
   selectedStance: StanceId;
   onSelectStance: (stance: StanceId) => void;
   onNavigateTab: (tab: TabId) => void;
   meetingDate: string;
+  dataSplit: DataSplitConfig;
+  policy: PolicyConfig;
+  evaluatedChecks: EvaluatedChecks;
+  liveDataset: LiveDataset | null;
+  liveAnalytics: LiveAnalytics | null;
 }
 
 type TimeframeId = '1D' | '1W' | '90D' | 'ALL';
@@ -36,9 +47,24 @@ const CRISIS_BANDS_ALL = [
   { startFrac: 760 / 845, widthFrac: 20 / 845, label: 'Tariff Shock' },
 ];
 
-export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, meetingDate }: OverviewTabProps) {
+export function OverviewTab({
+  selectedStance,
+  onSelectStance,
+  onNavigateTab,
+  meetingDate,
+  dataSplit,
+  policy,
+  evaluatedChecks,
+  liveDataset,
+  liveAnalytics,
+}: OverviewTabProps) {
   const tradingDays = calculateTradingDays(HORIZON_START_DATE, meetingDate);
   const formattedMeetingDate = formatShortDate(meetingDate);
+  const trainCompact = formatCompactRange(dataSplit.trainStart, dataSplit.trainEnd);
+  const testCompact = formatCompactRange(dataSplit.testStart, dataSplit.testEnd);
+  const chartEndIso = liveDataset?.latestDate ?? '2026-11-30';
+  const splitFrac = getChartSplitFraction(dataSplit.trainEnd, '2018-01-01', chartEndIso);
+  const testEndFrac = getChartSplitFraction(dataSplit.testEnd, '2018-01-01', chartEndIso);
   const [tf, setTf] = useState<TimeframeId>('ALL');
   const [showSeries, setShowSeries] = useState({ btc: true, gld: true, sp500: true });
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -47,10 +73,13 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
   const svgWidth = useElementWidth(chartWrapRef, 860);
   const plotW = Math.max(200, svgWidth - 58);
 
+  const sourcePoints = liveAnalytics ? liveAnalytics.chartPoints : OVERVIEW_DATA;
   const subset = useMemo(() => {
-    const start = TF_CONFIG.find((item) => item.id === tf)?.sliceStart ?? 0;
-    return OVERVIEW_DATA.slice(start);
-  }, [tf]);
+    if (tf === 'ALL') return sourcePoints;
+    const len = sourcePoints.length;
+    const count = tf === '1D' ? 4 : tf === '1W' ? 7 : 12;
+    return sourcePoints.slice(Math.max(0, len - count));
+  }, [tf, sourcePoints]);
 
   const activePoint = hoverIdx !== null && subset[hoverIdx] ? subset[hoverIdx] : subset[subset.length - 1];
 
@@ -94,6 +123,7 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
 
   const xLabels = useMemo(() => {
     if (tf === 'ALL') {
+      const endLabel = liveDataset ? formatShortDate(liveDataset.latestDate) : 'Oct 26';
       return [
         { frac: 0.03, label: '2018' },
         { frac: 0.16, label: '2019' },
@@ -102,8 +132,8 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
         { frac: 0.535, label: '2022' },
         { frac: 0.655, label: '2023' },
         { frac: 0.78, label: '2024' },
-        { frac: 0.905, label: '2025' },
-        { frac: 0.985, label: 'Oct 26' },
+        { frac: 0.90, label: '2025' },
+        { frac: 0.97, label: endLabel },
       ];
     }
     const step = Math.max(1, Math.floor((subset.length - 1) / 5));
@@ -115,7 +145,7 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
       items.push({ frac: 1, label: subset[subset.length - 1].date });
     }
     return items;
-  }, [tf, subset]);
+  }, [tf, subset, liveDataset]);
 
   const snapX = hoverIdx !== null ? xAt(hoverIdx) : null;
   const activeSim = STANCE_SIMULATIONS[selectedStance];
@@ -213,7 +243,7 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
             <div className="flex flex-wrap items-center justify-between gap-sm mb-sm z-10">
               <div className="flex flex-col gap-xs">
                 <span className="font-label text-label-md text-text-primary">
-                  Growth of $1 (Log Scale, Jan 2018 – Oct 2026)
+                  Growth of $1 (Log Scale, {formatShortRange(dataSplit.trainStart, dataSplit.testEnd)})
                 </span>
                 <div className="flex flex-wrap items-center gap-md tabular-nums">
                   <div className="inline-flex items-center gap-xs">
@@ -241,8 +271,18 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
                 </div>
               </div>
 
-              <div className="flex items-center gap-md tabular-nums">
-                <span className="font-label text-label-sm text-text-muted">Log10 Scale</span>
+              <div className="flex flex-wrap items-center gap-md tabular-nums">
+                {liveDataset && (
+                  <span className="font-mono text-[11px] px-xs py-0.5 rounded-sm bg-positive-container text-positive">
+                    LIVE TO {formatShortDate(liveDataset.latestDate).toUpperCase()}
+                  </span>
+                )}
+                <span className="font-label text-label-sm text-text-muted">
+                  Train: <span className="text-text-primary">{trainCompact}</span>
+                </span>
+                <span className="font-label text-label-sm text-text-muted">
+                  Test: <span className="text-positive">{testCompact}</span>
+                </span>
                 <span className="font-label text-label-sm text-text-muted">21 Crisis Events Shaded</span>
               </div>
             </div>
@@ -282,18 +322,27 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
                 {tf === 'ALL' && (
                   <>
                     <line
-                      x1={(470 / 845) * plotW}
+                      x1={splitFrac * plotW}
                       y1={10}
-                      x2={(470 / 845) * plotW}
+                      x2={splitFrac * plotW}
                       y2={250}
-                      stroke="#363A45"
-                      strokeWidth="1"
+                      stroke="#2962FF"
+                      strokeWidth="1.25"
                       strokeDasharray="4 4"
                     />
+                    <text
+                      x={Math.min(plotW - 44, splitFrac * plotW + 6)}
+                      y={20}
+                      fill="#8BAEFF"
+                      fontFamily="Inter, sans-serif"
+                      fontSize="10"
+                    >
+                      Test start
+                    </text>
                     <line
-                      x1={(815 / 845) * plotW}
+                      x1={testEndFrac * plotW}
                       y1={10}
-                      x2={(815 / 845) * plotW}
+                      x2={testEndFrac * plotW}
                       y2={250}
                       stroke="#18A089"
                       strokeWidth="1"
@@ -464,16 +513,20 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
                 <h2 className="font-label text-label-sm text-text-muted">Live Decision Verdict</h2>
                 <span
                   className={`font-label text-label-sm px-xs py-xs rounded-sm whitespace-nowrap ${
-                    selectedStance === 'buy'
+                    selectedStance === 'buy' && !evaluatedChecks.buyWithinLimit
                       ? 'bg-negative-container text-negative'
-                      : 'bg-positive-container text-positive'
+                      : selectedStance === 'hold' && !evaluatedChecks.holdWithinLimit
+                        ? 'bg-negative-container text-negative'
+                        : 'bg-positive-container text-positive'
                   }`}
                 >
-                  {selectedStance === 'hold'
+                  {selectedStance === evaluatedChecks.recommendedStance
                     ? 'RECOMMENDED'
-                    : selectedStance === 'sell'
-                      ? 'CONSERVATIVE'
-                      : 'OVER LIMIT'}
+                    : selectedStance === 'buy' && !evaluatedChecks.buyWithinLimit
+                      ? 'OVER LIMIT'
+                      : selectedStance === 'hold' && !evaluatedChecks.holdWithinLimit
+                        ? 'OVER LIMIT'
+                        : 'WITHIN LIMIT'}
                 </span>
               </header>
               <div className="mb-sm">
@@ -515,12 +568,45 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, mee
           <div className="p-md">
             <div className="flex items-center justify-between mb-sm">
               <h2 className="font-label text-label-md text-text-primary">4-Check Pass/Fail Matrix</h2>
-              <span className="font-label text-label-sm text-text-muted tabular-nums">2 / 4 PASS</span>
+              <span className="font-label text-label-sm text-text-muted tabular-nums">
+                {evaluatedChecks.passingCount} / 4 PASS
+              </span>
             </div>
             <div className="border border-border-subtle rounded-sm overflow-hidden bg-dark-surface">
               <table className="w-full text-left border-collapse">
                 <tbody className="divide-y divide-border-subtle">
-                  {FOUR_CHECK_MATRIX.map((row) => (
+                  {[
+                    {
+                      id: 'check1' as TabId,
+                      title: '1. Normal Days',
+                      metric: liveAnalytics
+                        ? `ρ(SPX) ${liveAnalytics.test.rhoSpx.toFixed(2)} vs GLD ${liveAnalytics.test.rhoGld.toFixed(2)} (gap ≤ +${policy.maxRhoMargin.toFixed(2)})`
+                        : `ρ(SPX) +0.39 vs GLD +0.10 (gap ≤ +${policy.maxRhoMargin.toFixed(2)})`,
+                      badge: evaluatedChecks.check1OverallPass ? 'PASS' : 'FAIL',
+                      positive: evaluatedChecks.check1OverallPass,
+                    },
+                    {
+                      id: 'check2' as TabId,
+                      title: '2. Crash Days',
+                      metric: `Crash avg vs floor ≥ ${policy.minCrisisBtcPct.toFixed(0)}%`,
+                      badge: evaluatedChecks.check2OverallPass ? 'PASS' : 'FAIL',
+                      positive: evaluatedChecks.check2OverallPass,
+                    },
+                    {
+                      id: 'check3' as TabId,
+                      title: '3. Timing (ARIMAX)',
+                      metric: `DM p = 0.024 (α = ${policy.dmAlpha.toFixed(2)})`,
+                      badge: evaluatedChecks.check3Pass ? 'PASS' : 'FAIL',
+                      positive: evaluatedChecks.check3Pass,
+                    },
+                    {
+                      id: 'check4' as TabId,
+                      title: '4. Portfolio Impact',
+                      metric: `HOLD +0.74 pp vs ≤ ${policy.maxDdTolerancePp.toFixed(2)} pp`,
+                      badge: evaluatedChecks.holdWithinLimit ? 'LIMIT OK' : 'BREACH',
+                      positive: evaluatedChecks.holdWithinLimit,
+                    },
+                  ].map((row) => (
                     <tr
                       key={row.id}
                       onClick={() => onNavigateTab(row.id)}

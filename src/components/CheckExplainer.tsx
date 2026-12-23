@@ -4,11 +4,14 @@ import { CHECK_EXPLAINERS, CheckExplainerItem } from '../data/terminalData';
 
 interface CheckExplainerProps {
   checkId: CheckExplainerItem['id'];
+  verdictOverride?: { passed: boolean; verdictLabel: string };
 }
 
-export function CheckExplainer({ checkId }: CheckExplainerProps) {
+export function CheckExplainer({ checkId, verdictOverride }: CheckExplainerProps) {
   const [expanded, setExpanded] = useState(true);
   const info = CHECK_EXPLAINERS[checkId];
+  const passed = verdictOverride ? verdictOverride.passed : info.passed;
+  const verdictLabel = verdictOverride ? verdictOverride.verdictLabel : info.verdictLabel;
 
   return (
     <div className="bg-dark-surface-container border-b border-border-subtle px-md py-sm">
@@ -17,12 +20,12 @@ export function CheckExplainer({ checkId }: CheckExplainerProps) {
           <Info className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
           <span
             className={`font-label text-label-sm px-xs py-0.5 rounded-sm whitespace-nowrap shrink-0 ${
-              info.passed
+              passed
                 ? 'bg-positive-container text-positive'
                 : 'bg-negative-container text-negative'
             }`}
           >
-            {info.verdictLabel}
+            {verdictLabel}
           </span>
           <span className="font-label text-label-md font-semibold text-text-primary">
             {info.title}

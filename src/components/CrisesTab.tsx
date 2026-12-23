@@ -2,9 +2,16 @@ import { useMemo, useState } from 'react';
 import { ArrowUpDown, Search } from 'lucide-react';
 import {
   BTC_POSITIVE_EXCEPTIONS,
+  classifyCrisisBySplit,
   CRISES_DATA,
+  DataSplitConfig,
+  formatCompactRange,
   SHOCK_TAXONOMY,
 } from '../data/terminalData';
+
+interface CrisesTabProps {
+  dataSplit: DataSplitConfig;
+}
 
 type CrisisFilter = 'all' | 'train' | 'test' | 'btcpos';
 type SortKey = 'id' | 'vix' | 'btc' | 'gld' | 'spx' | 'spread';
@@ -13,7 +20,7 @@ function fmtPct(v: number) {
   return `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
 }
 
-export function CrisesTab() {
+export function CrisesTab({ dataSplit }: CrisesTabProps) {
   const [filter, setFilter] = useState<CrisisFilter>('all');
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('id');
@@ -28,11 +35,28 @@ export function CrisesTab() {
     }
   };
 
+  const trainCompact = formatCompactRange(dataSplit.trainStart, dataSplit.trainEnd);
+  const testCompact = formatCompactRange(dataSplit.testStart, dataSplit.testEnd);
+
+  const classified = useMemo(
+    () => CRISES_DATA.map((c) => ({ ...c, splitPeriod: classifyCrisisBySplit(c, dataSplit) })),
+    [dataSplit]
+  );
+
+  const trainCount = useMemo(
+    () => classified.filter((c) => c.splitPeriod === 'train').length,
+    [classified]
+  );
+  const testCount = useMemo(
+    () => classified.filter((c) => c.splitPeriod === 'test').length,
+    [classified]
+  );
+
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const filtered = CRISES_DATA.filter((c) => {
-      if (filter === 'train' && c.period !== 'train') return false;
-      if (filter === 'test' && c.period !== 'test') return false;
+    const filtered = classified.filter((c) => {
+      if (filter === 'train' && c.splitPeriod !== 'train') return false;
+      if (filter === 'test' && c.splitPeriod !== 'test') return false;
       if (filter === 'btcpos' && c.btc <= 0) return false;
       if (q && !c.name.toLowerCase().includes(q) && !c.win.toLowerCase().includes(q)) return false;
       return true;
@@ -43,12 +67,12 @@ export function CrisesTab() {
       const bv = sortKey === 'spread' ? b.btc - b.gld : b[sortKey];
       return sortDir === 'asc' ? av - bv : bv - av;
     });
-  }, [filter, query, sortKey, sortDir]);
+  }, [classified, filter, query, sortKey, sortDir]);
 
   const filterButtons: { id: CrisisFilter; label: string }[] = [
     { id: 'all', label: 'All (21)' },
-    { id: 'train', label: 'Train 2018–22 (13)' },
-    { id: 'test', label: 'Test 2023–26 (8)' },
+    { id: 'train', label: `Train ${trainCompact} (${trainCount})` },
+    { id: 'test', label: `Test ${testCompact} (${testCount})` },
     { id: 'btcpos', label: 'BTC Positive (3)' },
   ];
 

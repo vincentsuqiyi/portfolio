@@ -519,6 +519,374 @@ export const BTC_POSITIVE_EXCEPTIONS = [
 export const DEFAULT_MEETING_DATE = '2027-01-29';
 export const HORIZON_START_DATE = '2026-11-02';
 
+// Configurable Training / Test Data Split
+export interface DataSplitConfig {
+  trainStart: string; // YYYY-MM-DD
+  trainEnd: string;   // YYYY-MM-DD
+  testStart: string;  // YYYY-MM-DD
+  testEnd: string;    // YYYY-MM-DD
+}
+
+export const DEFAULT_DATA_SPLIT: DataSplitConfig = {
+  trainStart: '2018-01-01',
+  trainEnd: '2022-12-31',
+  testStart: '2023-01-01',
+  testEnd: '2026-10-31',
+};
+
+export interface DataSplitPreset {
+  id: string;
+  label: string;
+  sublabel: string;
+  split: DataSplitConfig;
+}
+
+export const DATA_SPLIT_PRESETS: DataSplitPreset[] = [
+  {
+    id: 'default',
+    label: 'Default (2018–22 / 2023–Oct 26)',
+    sublabel: 'Matches original capstone split',
+    split: DEFAULT_DATA_SPLIT,
+  },
+  {
+    id: 'extended',
+    label: '2018–25 / Jan–Nov 2026',
+    sublabel: '8-year train, 11-month 2026 test',
+    split: {
+      trainStart: '2018-01-01',
+      trainEnd: '2025-12-31',
+      testStart: '2026-01-01',
+      testEnd: '2026-11-30',
+    },
+  },
+  {
+    id: 'post-etf',
+    label: '2018–23 / 2024–Oct 26',
+    sublabel: 'Pre vs. post spot BTC ETF era',
+    split: {
+      trainStart: '2018-01-01',
+      trainEnd: '2023-12-31',
+      testStart: '2024-01-01',
+      testEnd: '2026-10-31',
+    },
+  },
+];
+
+export function getTodayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export const DATA_TIMELINE_START = '2018-01-01';
+export const DATA_TIMELINE_END = getTodayIso();
+
+export function getDataSplitPresets(latestIso: string = getTodayIso()): DataSplitPreset[] {
+  const todayIso = latestIso >= '2026-01-02' ? latestIso : getTodayIso();
+  return [
+    {
+      id: 'default',
+      label: 'Default (2018–22 / 2023–Oct 26)',
+      sublabel: 'Matches original capstone split',
+      split: DEFAULT_DATA_SPLIT,
+    },
+    {
+      id: 'extended-today',
+      label: `2018–25 / Jan 26–${formatShortDate(todayIso)}`,
+      sublabel: 'Train through 2025, test through latest date',
+      split: {
+        trainStart: '2018-01-01',
+        trainEnd: '2025-12-31',
+        testStart: '2026-01-01',
+        testEnd: todayIso,
+      },
+    },
+    {
+      id: 'extended',
+      label: '2018–25 / Jan–Nov 2026',
+      sublabel: '8-year train, 11-month 2026 test',
+      split: {
+        trainStart: '2018-01-01',
+        trainEnd: '2025-12-31',
+        testStart: '2026-01-01',
+        testEnd: '2026-11-30',
+      },
+    },
+    {
+      id: 'post-etf',
+      label: `2018–23 / 2024–${formatShortDate(todayIso)}`,
+      sublabel: 'Pre vs. post spot BTC ETF era through latest date',
+      split: {
+        trainStart: '2018-01-01',
+        trainEnd: '2023-12-31',
+        testStart: '2024-01-01',
+        testEnd: todayIso,
+      },
+    },
+  ];
+}
+
+export function isValidIsoDate(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+// Configurable Committee Policy Thresholds
+export interface PolicyConfig {
+  maxDdTolerancePp: number; // Check 4: max allowed extra drawdown vs 0% BTC baseline (default 1.00 pp)
+  maxRhoMargin: number;     // Check 1: max allowed (rho_SPX - rho_GLD) margin (default 0.00)
+  minCrisisBtcPct: number;  // Check 2: min allowed avg BTC return on crises/crash days (default 0.0%)
+  dmAlpha: number;          // Check 3: max allowed Diebold-Mariano p-value (default 0.05)
+}
+
+export const DEFAULT_POLICY_CONFIG: PolicyConfig = {
+  maxDdTolerancePp: 1.0,
+  maxRhoMargin: 0.0,
+  minCrisisBtcPct: 0.0,
+  dmAlpha: 0.05,
+};
+
+export interface PolicyPreset {
+  id: string;
+  label: string;
+  desc: string;
+  policy: PolicyConfig;
+}
+
+export const POLICY_PRESETS: PolicyPreset[] = [
+  {
+    id: 'strict',
+    label: 'Strict (0.50 pp)',
+    desc: 'Tighter drawdown budget forces SELL if 4% BTC exceeds +0.50 pp',
+    policy: {
+      maxDdTolerancePp: 0.5,
+      maxRhoMargin: 0.0,
+      minCrisisBtcPct: 0.0,
+      dmAlpha: 0.01,
+    },
+  },
+  {
+    id: 'default',
+    label: 'Default (1.00 pp)',
+    desc: 'Original Northbridge committee rules',
+    policy: DEFAULT_POLICY_CONFIG,
+  },
+  {
+    id: 'relaxed',
+    label: 'Growth (1.50 pp)',
+    desc: 'Wider drawdown limit allowing 6% BUY within policy',
+    policy: {
+      maxDdTolerancePp: 1.5,
+      maxRhoMargin: 0.3,
+      minCrisisBtcPct: -20.0,
+      dmAlpha: 0.05,
+    },
+  },
+];
+
+export function isDefaultPolicy(policy: PolicyConfig): boolean {
+  return (
+    Math.abs(policy.maxDdTolerancePp - DEFAULT_POLICY_CONFIG.maxDdTolerancePp) < 0.001 &&
+    Math.abs(policy.maxRhoMargin - DEFAULT_POLICY_CONFIG.maxRhoMargin) < 0.001 &&
+    Math.abs(policy.minCrisisBtcPct - DEFAULT_POLICY_CONFIG.minCrisisBtcPct) < 0.001 &&
+    Math.abs(policy.dmAlpha - DEFAULT_POLICY_CONFIG.dmAlpha) < 0.001
+  );
+}
+
+export const CHECK4_DELTA_DD_NUM: Record<SleeveWeight, number> = {
+  '0': 0.0,
+  '2': 0.36,
+  '4': 0.74,
+  '6': 1.18,
+  '8': 1.64,
+};
+
+export interface EvaluatedChecks {
+  check1TrainPass: boolean;
+  check1TestPass: boolean;
+  check1OverallPass: boolean;
+  check2TrainPass: boolean;
+  check2TestPass: boolean;
+  check2OverallPass: boolean;
+  check3Pass: boolean;
+  holdWithinLimit: boolean;
+  buyWithinLimit: boolean;
+  recommendedStance: StanceId;
+  maxAllowedWeightPct: number;
+  passingCount: number; // out of 4
+}
+
+export function evaluatePolicyChecks(
+  policy: PolicyConfig = DEFAULT_POLICY_CONFIG,
+  live?: LiveStatsSummary | null
+): EvaluatedChecks {
+  const trainRhoGap = live ? live.train.rhoSpx - live.train.rhoGld : 0.29 - 0.12;
+  const testRhoGap = live ? live.test.rhoSpx - live.test.rhoGld : 0.39 - 0.10;
+  const check1TrainPass = trainRhoGap <= policy.maxRhoMargin + 1e-9;
+  const check1TestPass = testRhoGap <= policy.maxRhoMargin + 1e-9;
+  const check1OverallPass = check1TrainPass && check1TestPass;
+
+  const trainCrashBtc = live ? live.train.crashBtcAvg : -18.4;
+  const testCrashBtc = live ? live.test.crashBtcAvg : -18.4;
+  const check2TrainPass = trainCrashBtc >= policy.minCrisisBtcPct - 1e-9;
+  const check2TestPass = testCrashBtc >= policy.minCrisisBtcPct - 1e-9;
+  const check2OverallPass = check2TrainPass && check2TestPass;
+
+  const check3Pass = 0.024 < policy.dmAlpha + 1e-9;
+
+  const holdWithinLimit = CHECK4_DELTA_DD_NUM['4'] <= policy.maxDdTolerancePp + 1e-9;
+  const buyWithinLimit = CHECK4_DELTA_DD_NUM['6'] <= policy.maxDdTolerancePp + 1e-9;
+
+  let maxAllowedWeightPct = 0;
+  for (const w of ['2', '4', '6', '8'] as SleeveWeight[]) {
+    if (CHECK4_DELTA_DD_NUM[w] <= policy.maxDdTolerancePp + 1e-9) {
+      maxAllowedWeightPct = Number(w);
+    }
+  }
+
+  let recommendedStance: StanceId = 'hold';
+  if (check1OverallPass && check2OverallPass && buyWithinLimit) {
+    recommendedStance = 'buy';
+  } else if (!check2OverallPass && !holdWithinLimit) {
+    recommendedStance = 'sell';
+  } else if (!holdWithinLimit) {
+    recommendedStance = 'sell';
+  }
+
+  const passingCount =
+    (check1OverallPass ? 1 : 0) +
+    (check2OverallPass ? 1 : 0) +
+    (check3Pass ? 1 : 0) +
+    (holdWithinLimit ? 1 : 0);
+
+  return {
+    check1TrainPass,
+    check1TestPass,
+    check1OverallPass,
+    check2TrainPass,
+    check2TestPass,
+    check2OverallPass,
+    check3Pass,
+    holdWithinLimit,
+    buyWithinLimit,
+    recommendedStance,
+    maxAllowedWeightPct,
+    passingCount,
+  };
+}
+
+export function isDefaultDataSplit(split: DataSplitConfig): boolean {
+  return (
+    split.trainStart === DEFAULT_DATA_SPLIT.trainStart &&
+    split.trainEnd === DEFAULT_DATA_SPLIT.trainEnd &&
+    split.testStart === DEFAULT_DATA_SPLIT.testStart &&
+    split.testEnd === DEFAULT_DATA_SPLIT.testEnd
+  );
+}
+
+export function formatShortRange(startIso: string, endIso: string): string {
+  return `${formatShortDate(startIso)} – ${formatShortDate(endIso)}`;
+}
+
+export function formatCompactRange(startIso: string, endIso: string): string {
+  const s = new Date(`${startIso}T00:00:00Z`);
+  const e = new Date(`${endIso}T00:00:00Z`);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) {
+    return `${startIso} – ${endIso}`;
+  }
+  const sy = s.getUTCFullYear();
+  const sm = s.getUTCMonth();
+  const sd = s.getUTCDate();
+  const ey = e.getUTCFullYear();
+  const em = e.getUTCMonth();
+  const ed = e.getUTCDate();
+
+  const lastDayOfEndMonth = new Date(Date.UTC(ey, em + 1, 0)).getUTCDate();
+  const isFullStartYear = sm === 0 && sd === 1;
+  const isFullEndYear = em === 11 && ed === 31;
+
+  if (sy === ey) {
+    if (isFullStartYear && isFullEndYear) return `${sy}`;
+    return `${SHORT_MONTHS[sm]}–${SHORT_MONTHS[em]} ${String(ey).slice(2)}`;
+  }
+
+  if (isFullStartYear && isFullEndYear) {
+    return `${sy}–${String(ey).slice(2)}`;
+  }
+
+  const startLabel = isFullStartYear ? `${sy}` : `${SHORT_MONTHS[sm]} ${String(sy).slice(2)}`;
+  const endLabel =
+    isFullEndYear
+      ? String(ey).slice(2)
+      : ed === lastDayOfEndMonth
+        ? `${SHORT_MONTHS[em]} ${String(ey).slice(2)}`
+        : `${ed} ${SHORT_MONTHS[em]} ${String(ey).slice(2)}`;
+  return `${startLabel}–${endLabel}`;
+}
+
+export function validateDataSplit(split: DataSplitConfig): { valid: boolean; warning?: string; error?: string } {
+  if (
+    !isValidIsoDate(split.trainStart) ||
+    !isValidIsoDate(split.trainEnd) ||
+    !isValidIsoDate(split.testStart) ||
+    !isValidIsoDate(split.testEnd)
+  ) {
+    return { valid: false, error: 'All four dates must be valid YYYY-MM-DD dates.' };
+  }
+  if (split.trainStart >= split.trainEnd) {
+    return { valid: false, error: 'Training start date must be before training end date.' };
+  }
+  if (split.testStart >= split.testEnd) {
+    return { valid: false, error: 'Test start date must be before test end date.' };
+  }
+  if (split.testStart <= split.trainEnd) {
+    return {
+      valid: true,
+      warning: 'Training and test windows overlap — out-of-sample checks require non-overlapping dates.',
+    };
+  }
+  const gapDays = Math.round(
+    (new Date(`${split.testStart}T00:00:00Z`).getTime() -
+      new Date(`${split.trainEnd}T00:00:00Z`).getTime()) /
+      86_400_000
+  );
+  if (gapDays > 4) {
+    return {
+      valid: true,
+      warning: `${gapDays - 1}-day gap between training end and test start.`,
+    };
+  }
+  return { valid: true };
+}
+
+export function getChartSplitFraction(splitIso: string, chartStartIso = DATA_TIMELINE_START, chartEndIso = '2026-11-30'): number {
+  const s = new Date(`${chartStartIso}T00:00:00Z`).getTime();
+  const e = new Date(`${chartEndIso}T00:00:00Z`).getTime();
+  const t = new Date(`${splitIso}T00:00:00Z`).getTime();
+  if (Number.isNaN(t) || e <= s) return 470 / 845;
+  return Math.max(0.04, Math.min(0.96, (t - s) / (e - s)));
+}
+
+const MONTH_INDEX: Record<string, number> = {
+  Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+  Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
+};
+
+function crisisWindowToIso(win: string): string {
+  // Examples: "Feb 2018", "Oct–Dec 2018", "Feb–Mar 2020", "Jan–Jun 2022"
+  const yearMatch = win.match(/(\d{4})/);
+  const year = yearMatch ? Number(yearMatch[1]) : 2020;
+  const monthMatches = win.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g);
+  const lastMonth = monthMatches ? monthMatches[monthMatches.length - 1] : 'Jan';
+  const mIdx = MONTH_INDEX[lastMonth] ?? 0;
+  const day = new Date(Date.UTC(year, mIdx + 1, 0)).getUTCDate();
+  return `${year}-${String(mIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function classifyCrisisBySplit(episode: CrisisEpisode, split: DataSplitConfig): 'train' | 'test' | 'other' {
+  const iso = crisisWindowToIso(episode.win);
+  if (iso >= split.trainStart && iso <= split.trainEnd) return 'train';
+  if (iso >= split.testStart && iso <= split.testEnd) return 'test';
+  return 'other';
+}
+
 // Standard fixed/known NYSE holidays between late 2026 and 2028 so the default
 // 2026-11-02 -> 2027-01-29 horizon evaluates to exactly 61 trading days (matching R script Q3).
 const KNOWN_NYSE_HOLIDAYS = new Set([
@@ -716,82 +1084,158 @@ export interface DecisionCheckRow {
   statusLabel: string;
 }
 
-export const DECISION_CHECKLIST: DecisionCheckRow[] = [
-  {
-    id: 'check1',
-    check: 'Check 1, 2018–22 (Train)',
-    detail: 'ρ(BTC, SPX) = +0.29 vs GLD +0.12',
-    pass: false,
-    statusLabel: 'FAIL',
-  },
-  {
-    id: 'check1',
-    check: 'Check 1, 2023–26 (Test)',
-    detail: 'ρ(BTC, SPX) = +0.39 vs GLD +0.10',
-    pass: false,
-    statusLabel: 'FAIL',
-  },
-  {
-    id: 'check2',
-    check: 'Check 2, 2018–22 (Train)',
-    detail: 'Crash capture >160%, fails safe-haven test',
-    pass: false,
-    statusLabel: 'FAIL',
-  },
-  {
-    id: 'check2',
-    check: 'Check 2, 2023–26 (Test)',
-    detail: '21-Crisis avg −18.4% vs GLD +2.1% (3/21 pos)',
-    pass: false,
-    statusLabel: 'FAIL',
-  },
-  {
-    id: 'check3',
-    check: 'Check 3, Timing (ARIMAX)',
-    detail: 'OOS Sharpe 1.14 vs 0.96 · DM p = 0.024',
-    pass: true,
-    statusLabel: 'PASS',
-  },
-  {
-    id: 'check4',
-    check: 'Check 4, BUY (6%) within 1.00 pp limit',
-    detail: '6% BTC ΔMax DD: +1.18 pp (> 1.00 pp cap)',
-    pass: false,
-    statusLabel: 'BREACH',
-  },
-  {
-    id: 'check4',
-    check: 'Check 4, HOLD (4%) within 1.00 pp limit',
-    detail: '4% BTC ΔMax DD: +0.74 pp (≤ 1.00 pp cap)',
-    pass: true,
-    statusLabel: 'WITHIN LIMIT',
-  },
-];
+export interface LiveStatsSummary {
+  latestDate: string;
+  train: { nDays: number; rhoSpx: number; rhoGld: number; betaSpx: number; crashDays: number; crashBtcAvg: number; crashGldAvg: number };
+  test: { nDays: number; rhoSpx: number; rhoGld: number; betaSpx: number; crashDays: number; crashBtcAvg: number; crashGldAvg: number };
+  all: { nDays: number; rhoSpx: number; rhoGld: number; betaSpx: number };
+}
 
-export function buildEirStatement(stance: StanceId, meetingDateIso: string) {
+function fmtSignedNum(val: number, digits = 2): string {
+  return `${val >= 0 ? '+' : '−'}${Math.abs(val).toFixed(digits)}`;
+}
+
+export function buildDecisionChecklist(
+  split: DataSplitConfig = DEFAULT_DATA_SPLIT,
+  live?: LiveStatsSummary | null,
+  policy: PolicyConfig = DEFAULT_POLICY_CONFIG
+): DecisionCheckRow[] {
+  const trainCompact = formatCompactRange(split.trainStart, split.trainEnd);
+  const testCompact = formatCompactRange(split.testStart, split.testEnd);
+  const trainCrises = CRISES_DATA.filter((c) => classifyCrisisBySplit(c, split) === 'train').length;
+  const testCrises = CRISES_DATA.filter((c) => classifyCrisisBySplit(c, split) === 'test').length;
+  const ev = evaluatePolicyChecks(policy, live);
+  const tolStr = policy.maxDdTolerancePp.toFixed(2);
+
+  return [
+    {
+      id: 'check1',
+      check: `Check 1, ${trainCompact} (Train)`,
+      detail: live
+        ? `Live (${live.train.nDays}d): ρ(BTC, SPX) = ${fmtSignedNum(live.train.rhoSpx)} vs GLD ${fmtSignedNum(live.train.rhoGld)} (gap ≤ +${policy.maxRhoMargin.toFixed(2)})`
+        : `Baseline ρ(BTC, SPX) = +0.29 vs GLD +0.12 (gap +0.17 vs ≤ +${policy.maxRhoMargin.toFixed(2)})`,
+      pass: ev.check1TrainPass,
+      statusLabel: ev.check1TrainPass ? 'PASS' : 'FAIL',
+    },
+    {
+      id: 'check1',
+      check: `Check 1, ${testCompact} (Test)`,
+      detail: live
+        ? `Live (${live.test.nDays}d): ρ(BTC, SPX) = ${fmtSignedNum(live.test.rhoSpx)} vs GLD ${fmtSignedNum(live.test.rhoGld)} (gap ≤ +${policy.maxRhoMargin.toFixed(2)})`
+        : `Baseline ρ(BTC, SPX) = +0.39 vs GLD +0.10 (gap +0.29 vs ≤ +${policy.maxRhoMargin.toFixed(2)})`,
+      pass: ev.check1TestPass,
+      statusLabel: ev.check1TestPass ? 'PASS' : 'FAIL',
+    },
+    {
+      id: 'check2',
+      check: `Check 2, ${trainCompact} (Train)`,
+      detail: live
+        ? `Worst 5% SPX days (${live.train.crashDays}): BTC ${fmtSignedNum(live.train.crashBtcAvg, 1)}% (limit ≥ ${policy.minCrisisBtcPct.toFixed(0)}%)`
+        : `${trainCrises} crises · baseline −18.4% vs limit ≥ ${policy.minCrisisBtcPct.toFixed(0)}%`,
+      pass: ev.check2TrainPass,
+      statusLabel: ev.check2TrainPass ? 'PASS' : 'FAIL',
+    },
+    {
+      id: 'check2',
+      check: `Check 2, ${testCompact} (Test)`,
+      detail: live
+        ? `Worst 5% SPX days (${live.test.crashDays}): BTC ${fmtSignedNum(live.test.crashBtcAvg, 1)}% (limit ≥ ${policy.minCrisisBtcPct.toFixed(0)}%)`
+        : `${testCrises} crises · 21-crisis avg −18.4% vs limit ≥ ${policy.minCrisisBtcPct.toFixed(0)}%`,
+      pass: ev.check2TestPass,
+      statusLabel: ev.check2TestPass ? 'PASS' : 'FAIL',
+    },
+    {
+      id: 'check3',
+      check: 'Check 3, Timing (ARIMAX)',
+      detail: `OOS Sharpe 1.14 vs 0.96 · DM p = 0.024 (α = ${policy.dmAlpha.toFixed(2)})`,
+      pass: ev.check3Pass,
+      statusLabel: ev.check3Pass ? 'PASS' : 'FAIL',
+    },
+    {
+      id: 'check4',
+      check: `Check 4, BUY (6%) within ${tolStr} pp limit`,
+      detail: `6% BTC ΔMax DD: +1.18 pp (${ev.buyWithinLimit ? '≤' : '>'} ${tolStr} pp cap)`,
+      pass: ev.buyWithinLimit,
+      statusLabel: ev.buyWithinLimit ? 'WITHIN LIMIT' : 'BREACH',
+    },
+    {
+      id: 'check4',
+      check: `Check 4, HOLD (4%) within ${tolStr} pp limit`,
+      detail: `4% BTC ΔMax DD: +0.74 pp (${ev.holdWithinLimit ? '≤' : '>'} ${tolStr} pp cap)`,
+      pass: ev.holdWithinLimit,
+      statusLabel: ev.holdWithinLimit ? 'WITHIN LIMIT' : 'BREACH',
+    },
+  ];
+}
+
+export const DECISION_CHECKLIST: DecisionCheckRow[] = buildDecisionChecklist(DEFAULT_DATA_SPLIT);
+
+export function buildEirStatement(
+  stance: StanceId,
+  meetingDateIso: string,
+  split: DataSplitConfig = DEFAULT_DATA_SPLIT,
+  live?: LiveStatsSummary | null,
+  policy: PolicyConfig = DEFAULT_POLICY_CONFIG
+) {
   const sim = STANCE_SIMULATIONS[stance];
   const meetingLong = formatLongDate(meetingDateIso);
   const horizonDays = calculateTradingDays(HORIZON_START_DATE, meetingDateIso);
+  const trainLabel = formatShortRange(split.trainStart, split.trainEnd);
+  const testLabel = formatShortRange(split.testStart, split.testEnd);
+  const ev = evaluatePolicyChecks(policy, live);
+  const tolStr = policy.maxDdTolerancePp.toFixed(2);
+  const testRhoText = live
+    ? `recomputed live correlation (through ${formatShortDate(live.latestDate)}, n=${live.test.nDays}) with the S&P 500 was ${fmtSignedNum(live.test.rhoSpx)} and with gold ${fmtSignedNum(live.test.rhoGld)} (full sample ${fmtSignedNum(live.all.rhoSpx)} vs ${fmtSignedNum(live.all.rhoGld)})`
+    : `baseline correlation with the S&P 500 was +0.39 and with gold +0.10 (full sample +0.34 vs +0.11)`;
+  const customNote = live
+    ? ` (Checks 1 & 2 reflect live downloaded Yahoo Finance daily prices through ${formatShortDate(live.latestDate)}; ARIMAX & frontier metrics remain baseline reference figures.)`
+    : isDefaultDataSplit(split)
+      ? ''
+      : ` (Active split set to Train ${trainLabel} / Test ${testLabel}; baseline reference stats shown until live data is downloaded.)`;
   const actionLabel =
     stance === 'hold'
       ? 'HOLD (4% Bitcoin)'
       : stance === 'sell'
         ? 'SELL (0% Bitcoin)'
         : 'BUY (6% Bitcoin)';
+  const ruleOutcome =
+    ev.recommendedStance === 'buy'
+      ? 'BUY (6% Bitcoin)'
+      : ev.recommendedStance === 'sell'
+        ? 'SELL (0% Bitcoin)'
+        : 'HOLD (4% Bitcoin)';
 
   return {
     actionLabel,
     evidence:
-      'On ordinary days across 2023–Oct 2026 Bitcoin’s correlation with the S&P 500 was +0.39 and with gold +0.10 (full sample +0.34 vs +0.11). Across 21 crisis windows Bitcoin averaged −18.4% (downside β 1.64, 164% capture) against gold’s +2.1% (17/21 positive). ARIMAX(1,1,1) timing lifted out-of-sample Sharpe from 0.96 to 1.14 (DM p = 0.024, Ljung-Box p = 0.41). HOLD’s worst historical drawdown (−14.94%) was 0.74 pp deeper than SELL’s (−14.20%), whereas BUY (6%) breached the 1.00 pp cap at 1.18 pp deeper.',
+      `On ordinary days across the ${testLabel} test window Bitcoin’s ${testRhoText}. Across 21 crisis windows Bitcoin averaged −18.4% (downside β 1.64, 164% capture) against gold’s +2.1% (17/21 positive). ARIMAX(1,1,1) timing lifted out-of-sample Sharpe from 0.96 to 1.14 (DM p = 0.024 vs α = ${policy.dmAlpha.toFixed(2)}, Ljung-Box p = 0.41). Under the ${tolStr} pp drawdown limit, HOLD (+0.74 pp) is ${ev.holdWithinLimit ? 'within limit' : 'over limit'} and BUY (+1.18 pp) is ${ev.buyWithinLimit ? 'within limit' : 'over limit'}.${customNote}`,
     interpretation:
-      'With the decision rules fixed before examining the data, Checks 1 and 2 fail in both periods (ruling out BUY), while HOLD remains inside the 1.00 pp drawdown tolerance (preventing a forced SELL). Limits: nine years of Bitcoin history, relatively few crash days in the 2023–26 test window, overlapping macro news inside crisis windows, and BTC-USD closing at midnight UTC prior to the Jan 2024 IBIT splice.',
-    recommendation: `${actionLabel} at the ${meetingLong} committee meeting (${horizonDays > 0 ? `${horizonDays} trading days from 2 Nov 2026` : 'date before 2 Nov 2026'}). Under the active terminal Check 3 signal (PASS), trim or phase exposure defensively during VIX/DXY tightening spikes; confirm whether the strict R-script 0%-benchmark threshold warrants scheduled execution instead. ${sim.description} Owner: Chief Investment Officer. Revisit with the November 2026 live reality check (inside 90% simulated band).`,
+      `With policy thresholds set to ΔDD ≤ ${tolStr} pp, ρ-gap ≤ +${policy.maxRhoMargin.toFixed(2)}, crash BTC ≥ ${policy.minCrisisBtcPct.toFixed(0)}%, and DM α = ${policy.dmAlpha.toFixed(2)} (Train: ${trainLabel}; Test: ${testLabel}), ${ev.passingCount} of 4 checks pass. The rule-based committee outcome is ${ruleOutcome} (maximum permitted sleeve: ${ev.maxAllowedWeightPct}% BTC). Limits: nine years of Bitcoin history, fewer crash days inside shorter test windows, and overlapping macro news inside crisis windows.`,
+    recommendation: `${actionLabel} at the ${meetingLong} committee meeting (${horizonDays > 0 ? `${horizonDays} trading days from 2 Nov 2026` : 'date before 2 Nov 2026'}). Under the active Check 3 signal (${ev.check3Pass ? 'PASS' : 'FAIL'} at α = ${policy.dmAlpha.toFixed(2)}), ${ev.check3Pass ? 'trim or phase exposure defensively during VIX/DXY tightening spikes' : 'use scheduled calendar rebalancing rather than timing signals'}. ${sim.description} Owner: Chief Investment Officer. Revisit with the live reality check.`,
   };
 }
 
-export function buildClientMemo(stance: StanceId, meetingDateIso: string): string {
+export function buildClientMemo(
+  stance: StanceId,
+  meetingDateIso: string,
+  split: DataSplitConfig = DEFAULT_DATA_SPLIT,
+  live?: LiveStatsSummary | null,
+  policy: PolicyConfig = DEFAULT_POLICY_CONFIG
+): string {
   const meetingLong = formatLongDate(meetingDateIso);
   const horizonDays = calculateTradingDays(HORIZON_START_DATE, meetingDateIso);
+  const trainLabel = formatShortRange(split.trainStart, split.trainEnd);
+  const testLabel = formatShortRange(split.testStart, split.testEnd);
+  const ev = evaluatePolicyChecks(policy, live);
+  const tolStr = policy.maxDdTolerancePp.toFixed(2);
+  const corrLine = live
+    ? `correlation ${fmtSignedNum(live.test.rhoSpx)} with S&P 500 vs ${fmtSignedNum(live.test.rhoGld)} with gold, computed on ${live.test.nDays} live trading days`
+    : `baseline correlation +0.39 with S&P 500 vs +0.10 with gold`;
+  const customNote = live
+    ? `\nData note: Refreshed with live daily adjusted closes through ${formatShortDate(live.latestDate)}. ARIMAX & frontier drawdown metrics remain baseline reference values.`
+    : isDefaultDataSplit(split)
+      ? ''
+      : `\nSplit note: Configured to Train ${trainLabel} and Test ${testLabel}. Download live data to recompute correlations & crash-day averages for this split.`;
   const actionLabel =
     stance === 'hold'
       ? 'HOLD (4% Bitcoin)'
@@ -800,18 +1244,20 @@ export function buildClientMemo(stance: StanceId, meetingDateIso: string): strin
         : 'BUY (6% Bitcoin)';
   const sim = STANCE_SIMULATIONS[stance];
 
-  return `To: Investment Committee, Northbridge University Endowment  |  From: CDAR Capstone Team
+  return `To: Investment Committee, Northbridge University Endowment  |  From: CDAR 2026 Capstone Team (Esther Heng, Sheena Poh & Vincent Su)
 Meeting Date: ${meetingLong} (${horizonDays} trading days from 2 Nov 2026)
-Recommendation: ${actionLabel}.
+Data Split: Train ${trainLabel}  |  Test ${testLabel}
+Policy Rules: ΔDD ≤ ${tolStr} pp | ρ-gap ≤ +${policy.maxRhoMargin.toFixed(2)} | Crash BTC ≥ ${policy.minCrisisBtcPct.toFixed(0)}% | DM α = ${policy.dmAlpha.toFixed(2)} (${ev.passingCount}/4 checks PASS)
+Recommendation: ${actionLabel} (Rule-based outcome: ${ev.recommendedStance.toUpperCase()}).
 
 Why we looked: The committee disagrees on whether our 4% Bitcoin stake protects the fund in a crash the way our gold allocation does.
 
-What the data shows (US trading days, Jan 2018 – Oct 2026): On ordinary days in 2023–26, Bitcoin moved more with US stocks than with gold (correlation +0.39 with S&P 500 vs +0.10 with gold). Across 21 crisis episodes, Bitcoin averaged −18.4% (positive in 3 of 21) while gold averaged +2.1% (positive in 17 of 21). Out-of-sample ARIMAX(1,1,1) timing improved Sharpe from 0.96 to 1.14 (Diebold-Mariano p = 0.024). Gold remains our primary crash shield.
+What the data shows (US trading days, ${formatShortRange(split.trainStart, split.testEnd)}): On ordinary days in the test window (${testLabel}), Bitcoin moved more with US stocks than with gold (${corrLine}). Across 21 crisis episodes, Bitcoin averaged −18.4% (positive in 3 of 21) while gold averaged +2.1% (positive in 17 of 21). Out-of-sample ARIMAX(1,1,1) timing improved Sharpe from 0.96 to 1.14 (Diebold-Mariano p = 0.024). Gold remains our primary crash shield.
 
-Impact on the fund: Holding 4% Bitcoin produced a worst drawdown of −14.94% (+0.74 pp deeper than SELL’s −14.20%), staying inside the 1.00 pp policy limit. Increasing to 6% BTC breaches that cap at +1.18 pp (−15.38%).
+Impact on the fund: Holding 4% Bitcoin produced a worst drawdown of −14.94% (+0.74 pp deeper than SELL’s −14.20%), which is ${ev.holdWithinLimit ? 'within' : 'OVER'} the ${tolStr} pp policy limit. Increasing to 6% BTC (+1.18 pp, −15.38%) is ${ev.buyWithinLimit ? 'within' : 'OVER'} that cap.
 
-Outlook to ${meetingLong}: In 90 of 100 block-bootstrap futures, ${sim.title} landed between ${sim.worst5} and ${sim.best5} (median ${sim.median}). November 2026 live performance landed inside the simulated 90% band.
+Outlook to ${meetingLong}: In 90 of 100 block-bootstrap futures, ${sim.title} landed between ${sim.worst5} and ${sim.best5} (median ${sim.median}).${customNote}
 
-Limits and next step: Past patterns are not guarantees, and this capstone analysis is coursework, not financial advice. Confirm the 1.00 pp drawdown tolerance, then vote on ${meetingLong}.`;
+Limits and next step: Past patterns are not guarantees, and this capstone analysis is coursework, not financial advice. Confirm the ${tolStr} pp drawdown tolerance, then vote on ${meetingLong}.`;
 }
 

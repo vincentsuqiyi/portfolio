@@ -3,10 +3,18 @@ import {
   CHECK3_COEFFICIENTS,
   CHECK3_DIAGNOSTICS,
   CHECK3_MODELS,
+  DataSplitConfig,
+  formatCompactRange,
+  formatShortRange,
   ModelSpec,
 } from '../data/terminalData';
 import { useElementWidth } from '../hooks/useElementWidth';
 import { CheckExplainer } from './CheckExplainer';
+
+interface Check3TabProps {
+  dataSplit: DataSplitConfig;
+  checkPass: boolean;
+}
 
 const MODEL_KEYS: ModelSpec[] = ['arimax', 'arima', 'static'];
 
@@ -29,7 +37,9 @@ const CI_LOWER = [
   [0, 215],
 ];
 
-export function Check3Tab() {
+export function Check3Tab({ dataSplit, checkPass }: Check3TabProps) {
+  const testShortRange = formatShortRange(dataSplit.testStart, dataSplit.testEnd);
+  const testCompact = formatCompactRange(dataSplit.testStart, dataSplit.testEnd);
   const [model, setModel] = useState<ModelSpec>('arimax');
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [resHoverIdx, setResHoverIdx] = useState<number | null>(null);
@@ -99,8 +109,12 @@ export function Check3Tab() {
                 <h1 className="font-title text-title-sm text-text-primary">
                   Check 3: Timing — ARIMAX(1,1,1) Exogenous Model Diagnostics
                 </h1>
-                <span className="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive">
-                  PASS
+                <span
+                  className={`font-label text-label-sm px-xs py-xs rounded-sm ${
+                    checkPass ? 'bg-positive-container text-positive' : 'bg-negative-container text-negative'
+                  }`}
+                >
+                  {checkPass ? 'PASS' : 'FAIL'}
                 </span>
               </div>
 
@@ -142,14 +156,20 @@ export function Check3Tab() {
             </div>
           </div>
 
-          <CheckExplainer checkId="check3" />
+          <CheckExplainer
+            checkId="check3"
+            verdictOverride={{
+              passed: checkPass,
+              verdictLabel: checkPass ? 'PASS (ALPHA MET)' : 'FAIL (ABOVE ALPHA)',
+            }}
+          />
 
           {/* Top Chart: OOS Cumulative Value */}
           <div className="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-sm mb-sm">
               <div className="flex flex-col gap-xs">
                 <span className="font-label text-label-md text-text-primary">
-                  Out-of-Sample Cumulative Endowment Sleeve (Test: Jan 2023 – Oct 2026 | Live: Nov 2026)
+                  Out-of-Sample Cumulative Endowment Sleeve (Test: {testShortRange})
                 </span>
                 <div className="flex flex-wrap items-center gap-md tabular-nums">
                   <div className="inline-flex items-center gap-xs">
@@ -415,7 +435,7 @@ export function Check3Tab() {
       <section aria-label="Out-of-Sample Strategy Comparison" className="bg-dark-surface-container px-md py-md">
         <div className="flex flex-wrap items-center justify-between gap-sm mb-sm">
           <h2 className="font-title text-title-sm text-text-primary">
-            Out-of-Sample Timing Comparison (Test: 2023–Oct 2026 &amp; Live: Nov 2026)
+            Out-of-Sample Timing Comparison (Test: {testCompact})
           </h2>
           <span className="font-label text-label-sm text-text-muted">
             Dynamic Sleeve Sizing: 1%–6% BTC

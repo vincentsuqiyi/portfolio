@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import {
+  CHECK4_DELTA_DD_NUM,
   CHECK4_WEIGHT_LIST,
   CHECK4_WEIGHTS,
   SleeveWeight,
@@ -7,16 +8,20 @@ import {
 import { useElementWidth } from '../hooks/useElementWidth';
 import { CheckExplainer } from './CheckExplainer';
 
-const FRONTIER_NODES: { key: SleeveWeight | '10'; x: number; y: number; label: string; breach: boolean }[] = [
-  { key: '0', x: 90, y: 205, label: '0%', breach: false },
-  { key: '2', x: 245, y: 140, label: '2%', breach: false },
-  { key: '4', x: 385, y: 108, label: '4% HOLD (+0.74 pp)', breach: false },
-  { key: '6', x: 535, y: 84, label: '6% BUY (+1.18 pp)', breach: true },
-  { key: '8', x: 685, y: 70, label: '8%', breach: true },
-  { key: '10', x: 820, y: 62, label: '10%', breach: true },
+interface Check4TabProps {
+  maxDdTolerancePp: number;
+}
+
+const FRONTIER_NODES: { key: SleeveWeight | '10'; x: number; y: number; ddNum: number; label: string }[] = [
+  { key: '0', x: 90, y: 205, ddNum: 0.0, label: '0%' },
+  { key: '2', x: 245, y: 140, ddNum: 0.36, label: '2%' },
+  { key: '4', x: 385, y: 108, ddNum: 0.74, label: '4% HOLD (+0.74 pp)' },
+  { key: '6', x: 535, y: 84, ddNum: 1.18, label: '6% BUY (+1.18 pp)' },
+  { key: '8', x: 685, y: 70, ddNum: 1.64, label: '8%' },
+  { key: '10', x: 820, y: 62, ddNum: 1.95, label: '10%' },
 ];
 
-export function Check4Tab() {
+export function Check4Tab({ maxDdTolerancePp }: Check4TabProps) {
   const [weight, setWeight] = useState<SleeveWeight>('4');
 
   const chartWrapRef = useRef<HTMLDivElement>(null);
@@ -27,8 +32,21 @@ export function Check4Tab() {
   const ddH = 128;
 
   const active = CHECK4_WEIGHTS[weight];
+  const tolStr = maxDdTolerancePp.toFixed(2);
+  const activeDeltaDd = CHECK4_DELTA_DD_NUM[weight];
+  const activeBreach = activeDeltaDd > maxDdTolerancePp + 1e-9;
+  const holdBreach = CHECK4_DELTA_DD_NUM['4'] > maxDdTolerancePp + 1e-9;
+  const buyBreach = CHECK4_DELTA_DD_NUM['6'] > maxDdTolerancePp + 1e-9;
+  let maxAllowedPct = 0;
+  for (const w of ['2', '4', '6', '8'] as SleeveWeight[]) {
+    if (CHECK4_DELTA_DD_NUM[w] <= maxDdTolerancePp + 1e-9) {
+      maxAllowedPct = Number(w);
+    }
+  }
   const xScale = (x: number) => (x / 900) * svgWidth;
-  const limitX = xScale(475);
+  // Linear mapping matching axis ticks: 0.00 pp -> x=90, +1.00 pp -> x=475, +2.00 pp -> x=840
+  const limitRawX = Math.max(90, Math.min(860, 90 + maxDdTolerancePp * 385));
+  const limitX = xScale(limitRawX);
 
   const scaleDdPath = (rawPath: string) =>
     rawPath.replace(/([ML])(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)/g, (_m, cmd, x, y) => {
@@ -56,12 +74,12 @@ export function Check4Tab() {
                 </h1>
                 <span
                   className={`font-label text-label-sm px-xs py-xs rounded-sm whitespace-nowrap ${
-                    active.breach
+                    activeBreach
                       ? 'bg-negative-container text-negative'
                       : 'bg-positive-container text-positive'
                   }`}
                 >
-                  {active.breach ? 'BREACH' : 'WITHIN LIMIT'}
+                  {activeBreach ? 'BREACH' : 'WITHIN LIMIT'}
                 </span>
               </div>
 
@@ -93,11 +111,21 @@ export function Check4Tab() {
 
             <div className="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle tabular-nums whitespace-nowrap">
               <span className="w-2 h-2 rounded-full bg-negative" aria-hidden="true" />
-              <span className="font-label text-label-sm text-text-muted">Policy Limit: ΔDD ≤ 1.00 pp</span>
+              <span className="font-label text-label-sm text-text-muted">Policy Limit: ΔDD ≤ {tolStr} pp</span>
             </div>
           </div>
 
-          <CheckExplainer checkId="check4" />
+          <CheckExplainer
+            checkId="check4"
+            verdictOverride={{
+              passed: !holdBreach,
+              verdictLabel: holdBreach
+                ? `BREACH (HOLD > ${tolStr} pp)`
+                : buyBreach
+                  ? `PASS (HOLD ≤ ${tolStr} pp)`
+                  : `PASS (BUY ≤ ${tolStr} pp)`,
+            }}
+          />
 
           {/* Top Chart: Allocation Frontier */}
           <div className="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">
@@ -109,15 +137,15 @@ export function Check4Tab() {
                 <div className="flex flex-wrap items-center gap-md tabular-nums font-body text-body-sm text-text-muted">
                   <span>
                     Selected {active.label}:{' '}
-                    <span className={active.breach ? 'text-negative' : active.rule === 'BASE' ? 'text-text-primary' : 'text-positive'}>
+                    <span className={activeBreach ? 'text-negative' : active.rule === 'BASE' ? 'text-text-primary' : 'text-positive'}>
                       Ann. Return +{active.annReturn} | ΔMax DD {active.deltaDd} (
-                      {active.breach ? 'POLICY BREACH' : active.rule === 'BASE' ? 'BASELINE' : 'WITHIN LIMIT'})
+                      {activeBreach ? 'POLICY BREACH' : active.rule === 'BASE' ? 'BASELINE' : 'WITHIN LIMIT'})
                     </span>
                   </span>
                 </div>
               </div>
               <span className="font-label text-label-sm text-negative tabular-nums">
-                Red Zone: ΔDD &gt; 1.00 pp
+                Red Zone: ΔDD &gt; {tolStr} pp
               </span>
             </div>
 
@@ -147,8 +175,15 @@ export function Check4Tab() {
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
                 />
-                <text x={limitX + 8} y={38} fill="#F34D5A" fontFamily="Inter, sans-serif" fontSize="11">
-                  1.00 pp Policy Limit
+                <text
+                  x={limitRawX > 720 ? limitX - 8 : limitX + 8}
+                  y={38}
+                  fill="#F34D5A"
+                  fontFamily="Inter, sans-serif"
+                  fontSize="11"
+                  textAnchor={limitRawX > 720 ? 'end' : 'start'}
+                >
+                  {tolStr} pp Policy Limit
                 </text>
 
                 {/* Frontier Curve */}
@@ -163,7 +198,8 @@ export function Check4Tab() {
                 {/* Weight Nodes */}
                 {FRONTIER_NODES.map((n) => {
                   const isSelected = n.key === weight;
-                  const fill = n.breach ? '#F34D5A' : n.key === '0' ? '#8A8D98' : '#18A089';
+                  const nodeBreach = n.ddNum > maxDdTolerancePp + 1e-9;
+                  const fill = nodeBreach ? '#F34D5A' : n.key === '0' ? '#8A8D98' : '#18A089';
                   const isClickable = n.key !== '10';
                   return (
                     <g
@@ -184,10 +220,10 @@ export function Check4Tab() {
                         y={n.key === '0' || n.key === '2' ? n.y + 18 : n.y - 14}
                         fill={
                           isSelected
-                            ? n.breach
+                            ? nodeBreach
                               ? '#F34D5A'
                               : '#18A089'
-                            : n.breach && n.key === '6'
+                            : nodeBreach && (n.key === '6' || n.key === '4')
                               ? '#F34D5A'
                               : '#8A8D98'
                         }
@@ -281,20 +317,21 @@ export function Check4Tab() {
                 <h2 className="font-label text-label-sm text-text-muted">Check 4 Policy Limit</h2>
                 <span
                   className={`font-label text-label-sm px-xs py-xs rounded-sm whitespace-nowrap ${
-                    active.breach
+                    activeBreach
                       ? 'bg-negative-container text-negative'
                       : 'bg-positive-container text-positive'
                   }`}
                 >
-                  {active.breach ? 'BREACH' : 'WITHIN LIMIT'}
+                  {activeBreach ? 'BREACH' : 'WITHIN LIMIT'}
                 </span>
               </header>
-              <p className="font-headline text-headline-md text-text-primary mb-xs">
-                4% BTC Cap Enforced
+              <p className="font-headline text-headline-md text-text-primary mb-xs tabular-nums">
+                {maxAllowedPct}% BTC Max Allowed
               </p>
-              <p className="font-body text-body-sm text-text-muted">
-                A 4% BTC sleeve increases max portfolio drawdown by +0.74 pp (within the ≤ 1.00 pp
-                limit), whereas 6% BTC breaches at +1.18 pp.
+              <p className="font-body text-body-sm text-text-muted tabular-nums">
+                Under a ≤ {tolStr} pp limit, 4% HOLD (+0.74 pp) is{' '}
+                {holdBreach ? 'over limit' : 'within limit'} and 6% BUY (+1.18 pp) is{' '}
+                {buyBreach ? 'over limit' : 'within limit'}.
               </p>
             </article>
           </div>
@@ -318,6 +355,8 @@ export function Check4Tab() {
                   {CHECK4_WEIGHT_LIST.map((w) => {
                     const row = CHECK4_WEIGHTS[w];
                     const selected = w === weight;
+                    const rowBreach = CHECK4_DELTA_DD_NUM[w] > maxDdTolerancePp + 1e-9;
+                    const rowRule = w === '0' ? 'BASE' : rowBreach ? 'BREACH' : w === '4' ? 'HOLD OK' : 'PASS';
                     return (
                       <tr
                         key={w}
@@ -337,9 +376,9 @@ export function Check4Tab() {
                         <td className="px-sm py-xs text-right font-body text-body-sm">
                           <span
                             className={
-                              row.breach
+                              rowBreach
                                 ? 'text-negative'
-                                : row.rule === 'BASE'
+                                : w === '0'
                                   ? 'text-text-muted'
                                   : 'text-positive'
                             }
@@ -350,14 +389,14 @@ export function Check4Tab() {
                         <td className="px-sm py-xs text-right font-label text-label-sm">
                           <span
                             className={
-                              row.breach
+                              rowBreach
                                 ? 'text-negative'
-                                : row.rule === 'BASE'
+                                : w === '0'
                                   ? 'text-text-muted'
                                   : 'text-positive'
                             }
                           >
-                            {row.rule}
+                            {rowRule}
                           </span>
                         </td>
                       </tr>
@@ -401,10 +440,10 @@ export function Check4Tab() {
       <section aria-label="Governance Stance Comparison" className="bg-dark-surface-container px-md py-md">
         <div className="flex flex-wrap items-center justify-between gap-sm mb-sm">
           <h2 className="font-title text-title-sm text-text-primary">
-            Endowment Policy Stance Comparison (Drawdown Budget ≤ 1.00 pp)
+            Endowment Policy Stance Comparison (Drawdown Budget ≤ {tolStr} pp)
           </h2>
-          <span className="font-label text-label-sm text-text-muted">
-            4% HOLD Maximizes Sharpe Inside Policy Limit
+          <span className="font-label text-label-sm text-text-muted tabular-nums">
+            {maxAllowedPct}% BTC Highest Allocation Inside Policy Limit
           </span>
         </div>
 
@@ -412,6 +451,7 @@ export function Check4Tab() {
           {(['0', '4', '6'] as SleeveWeight[]).map((w) => {
             const item = CHECK4_WEIGHTS[w];
             const isSelected = weight === w;
+            const itemBreach = CHECK4_DELTA_DD_NUM[w] > maxDdTolerancePp + 1e-9;
             const title = w === '0' ? 'SELL (0% BTC)' : w === '4' ? 'HOLD (4% BTC)' : 'BUY (6% BTC)';
             return (
               <article
@@ -425,20 +465,20 @@ export function Check4Tab() {
                   <h3 className="font-label text-label-md text-text-primary">{title}</h3>
                   {w === '0' ? (
                     <span className="font-label text-label-sm text-text-muted">BASELINE</span>
-                  ) : w === '4' ? (
-                    <span className="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive whitespace-nowrap">
-                      WITHIN LIMIT
+                  ) : itemBreach ? (
+                    <span className="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative whitespace-nowrap">
+                      BREACH
                     </span>
                   ) : (
-                    <span className="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative">
-                      BREACH
+                    <span className="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive whitespace-nowrap">
+                      WITHIN LIMIT
                     </span>
                   )}
                 </header>
                 <div className="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
                   <div>
                     <div className="font-label text-label-sm text-text-muted">Max DD</div>
-                    <div className={`font-body text-body-md ${w === '6' ? 'text-negative' : 'text-text-primary'}`}>
+                    <div className={`font-body text-body-md ${itemBreach ? 'text-negative' : 'text-text-primary'}`}>
                       {item.maxDd}
                     </div>
                   </div>
@@ -446,7 +486,7 @@ export function Check4Tab() {
                     <div className="font-label text-label-sm text-text-muted">ΔMax DD</div>
                     <div
                       className={`font-body text-body-md ${
-                        w === '6' ? 'text-negative' : w === '4' ? 'text-positive' : 'text-text-muted'
+                        itemBreach ? 'text-negative' : w === '0' ? 'text-text-muted' : 'text-positive'
                       }`}
                     >
                       {item.deltaDd}

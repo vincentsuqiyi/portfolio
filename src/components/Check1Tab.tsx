@@ -5,23 +5,56 @@ import {
   CHECK1_REGIMES,
   CHECK1_REGRESSION_ROWS,
   CHECK1_ROLLING_BETA,
+  DataSplitConfig,
+  formatCompactRange,
   NormalPeriod,
 } from '../data/terminalData';
 import { useElementWidth } from '../hooks/useElementWidth';
 import { CheckExplainer } from './CheckExplainer';
+import { fmtSigned, LiveAnalytics } from '../lib/marketData';
+
+interface Check1TabProps {
+  dataSplit: DataSplitConfig;
+  liveAnalytics: LiveAnalytics | null;
+  checkPass: boolean;
+}
 
 function seeded(i: number, salt: number) {
   const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
   return x - Math.floor(x);
 }
 
-const PERIOD_TABS: { id: NormalPeriod; label: string }[] = [
-  { id: 'all', label: 'All Normal Days (2,140)' },
-  { id: 'train', label: 'Train: 2018–22' },
-  { id: 'test', label: 'Test: 2023–Oct 26' },
-];
-
-export function Check1Tab() {
+export function Check1Tab({ dataSplit, liveAnalytics, checkPass }: Check1TabProps) {
+  const trainCompact = formatCompactRange(dataSplit.trainStart, dataSplit.trainEnd);
+  const testCompact = formatCompactRange(dataSplit.testStart, dataSplit.testEnd);
+  const periodTabs: { id: NormalPeriod; label: string }[] = [
+    { id: 'all', label: liveAnalytics ? `All Days (${liveAnalytics.all.nDays.toLocaleString()})` : 'All Normal Days (2,140)' },
+    { id: 'train', label: `Train: ${trainCompact}${liveAnalytics ? ` (${liveAnalytics.train.nDays})` : ''}` },
+    { id: 'test', label: `Test: ${testCompact}${liveAnalytics ? ` (${liveAnalytics.test.nDays})` : ''}` },
+  ];
+  const regimeCards = CHECK1_REGIMES.map((r, idx) => {
+    if (idx === 0) {
+      return liveAnalytics
+        ? {
+            title: `Train (${trainCompact}) · Live`,
+            rhoSpx: fmtSigned(liveAnalytics.train.rhoSpx),
+            rhoGld: fmtSigned(liveAnalytics.train.rhoGld),
+            beta: fmtSigned(liveAnalytics.train.betaSpx),
+          }
+        : { ...r, title: `Train (${trainCompact})` };
+    }
+    if (idx === 1) {
+      return liveAnalytics
+        ? {
+            title: `Test (${testCompact}) · Live`,
+            rhoSpx: fmtSigned(liveAnalytics.test.rhoSpx),
+            rhoGld: fmtSigned(liveAnalytics.test.rhoGld),
+            beta: fmtSigned(liveAnalytics.test.betaSpx),
+          }
+        : { ...r, title: `Test (${testCompact})` };
+    }
+    return r;
+  });
   const [period, setPeriod] = useState<NormalPeriod>('all');
   const [showSpx, setShowSpx] = useState(true);
   const [showGld, setShowGld] = useState(true);
@@ -37,7 +70,18 @@ export function Check1Tab() {
   const betaPlotW = Math.max(200, svgWidth - 54);
   const betaH = 128;
 
-  const stats = CHECK1_PERIOD_STATS[period];
+  const baseStats = CHECK1_PERIOD_STATS[period];
+  const liveWin = liveAnalytics ? liveAnalytics[period] : null;
+  const stats = liveWin
+    ? {
+        ...baseStats,
+        spxSlope: Math.max(-0.3, Math.min(0.3, liveWin.betaSpx * 0.2)),
+        gldSlope: Math.max(-0.3, Math.min(0.3, liveWin.rhoGld * 0.22)),
+        spxText: `β = ${fmtSigned(liveWin.betaSpx)} | ρ = ${fmtSigned(liveWin.rhoSpx)} | R² = ${(liveWin.r2Spx * 100).toFixed(1)}% (n=${liveWin.nDays})`,
+        gldText: `ρ = ${fmtSigned(liveWin.rhoGld)} (Live downloaded series)`,
+        tDiff: liveWin.rhoSpx > liveWin.rhoGld ? 'BTC tracks SPX closer than Gold' : 'BTC closer to Gold in window',
+      }
+    : baseStats;
 
   const dots = useMemo(() => {
     const saltOffset = period === 'all' ? 0 : period === 'train' ? 10 : 20;
@@ -101,8 +145,12 @@ export function Check1Tab() {
                 <h1 className="font-title text-title-sm text-text-primary">
                   Check 1: Normal Days — Co-Movement &amp; Factor Attribution
                 </h1>
-                <span className="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative">
-                  FAIL
+                <span
+                  className={`font-label text-label-sm px-xs py-xs rounded-sm ${
+                    checkPass ? 'bg-positive-container text-positive' : 'bg-negative-container text-negative'
+                  }`}
+                >
+                  {checkPass ? 'PASS' : 'FAIL'}
                 </span>
               </div>
 
@@ -111,7 +159,7 @@ export function Check1Tab() {
                 role="group"
                 aria-label="Sample Period"
               >
-                {PERIOD_TABS.map((t) => {
+                {periodTabs.map((t) => {
                   const active = period === t.id;
                   return (
                     <button
@@ -158,7 +206,13 @@ export function Check1Tab() {
             </div>
           </div>
 
-          <CheckExplainer checkId="check1" />
+          <CheckExplainer
+            checkId="check1"
+            verdictOverride={{
+              passed: checkPass,
+              verdictLabel: checkPass ? 'PASS (UNDER TOLERANCE)' : 'FAIL',
+            }}
+          />
 
           {/* Top Chart: Scatter & OLS */}
           <div className="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">
@@ -183,8 +237,13 @@ export function Check1Tab() {
               <span className="font-label text-label-sm text-text-muted tabular-nums">{stats.tDiff}</span>
             </div>
 
-            <div ref={chartWrapRef} className="relative flex-1 w-full min-h-60 select-none">
-              <svg width={svgWidth} height={scatterH} className="block overflow-visible">
+            <div ref={chartWrapRef} className="relative flex-1 w-full min-h-60 select-none overflow-hidden">
+              <svg width={svgWidth} height={scatterH} className="block overflow-hidden">
+                <defs>
+                  <clipPath id="check1-scatter-clip">
+                    <rect x={padL} y={20} width={plotW} height={220} />
+                  </clipPath>
+                </defs>
                 <g stroke="#2A2E39" strokeWidth="1">
                   <line x1={padL} y1={20} x2={padL + plotW} y2={20} />
                   <line x1={padL} y1={75} x2={padL + plotW} y2={75} />
@@ -194,41 +253,43 @@ export function Check1Tab() {
                   <line x1={centerX} y1={20} x2={centerX} y2={240} stroke="#363A45" strokeDasharray="4 4" />
                 </g>
 
-                {showGld && (
-                  <>
-                    <g fill="#257DE0" opacity="0.45">
-                      {dots.gld.map((pt, i) => (
-                        <circle key={i} cx={centerX + pt.xNorm * plotW} cy={pt.y} r="2.5" />
-                      ))}
-                    </g>
-                    <line
-                      x1={centerX - plotW * 0.42}
-                      y1={130 + 340 * stats.gldSlope}
-                      x2={centerX + plotW * 0.42}
-                      y2={130 - 340 * stats.gldSlope}
-                      stroke="#257DE0"
-                      strokeWidth="2.2"
-                    />
-                  </>
-                )}
+                <g clipPath="url(#check1-scatter-clip)">
+                  {showGld && (
+                    <>
+                      <g fill="#257DE0" opacity="0.45">
+                        {dots.gld.map((pt, i) => (
+                          <circle key={i} cx={centerX + pt.xNorm * plotW} cy={pt.y} r="2.5" />
+                        ))}
+                      </g>
+                      <line
+                        x1={centerX - plotW * 0.42}
+                        y1={130 + 340 * stats.gldSlope}
+                        x2={centerX + plotW * 0.42}
+                        y2={130 - 340 * stats.gldSlope}
+                        stroke="#257DE0"
+                        strokeWidth="2.2"
+                      />
+                    </>
+                  )}
 
-                {showSpx && (
-                  <>
-                    <g fill="#00B894" opacity="0.55">
-                      {dots.spx.map((pt, i) => (
-                        <circle key={i} cx={centerX + pt.xNorm * plotW} cy={pt.y} r="2.5" />
-                      ))}
-                    </g>
-                    <line
-                      x1={centerX - plotW * 0.42}
-                      y1={130 + 340 * stats.spxSlope}
-                      x2={centerX + plotW * 0.42}
-                      y2={130 - 340 * stats.spxSlope}
-                      stroke="#00B894"
-                      strokeWidth="2.4"
-                    />
-                  </>
-                )}
+                  {showSpx && (
+                    <>
+                      <g fill="#00B894" opacity="0.55">
+                        {dots.spx.map((pt, i) => (
+                          <circle key={i} cx={centerX + pt.xNorm * plotW} cy={pt.y} r="2.5" />
+                        ))}
+                      </g>
+                      <line
+                        x1={centerX - plotW * 0.42}
+                        y1={130 + 340 * stats.spxSlope}
+                        x2={centerX + plotW * 0.42}
+                        y2={130 - 340 * stats.spxSlope}
+                        stroke="#00B894"
+                        strokeWidth="2.4"
+                      />
+                    </>
+                  )}
+                </g>
 
                 <g fill="#8A8D98" fontFamily="Inter, sans-serif" fontSize="11" textAnchor="end">
                   <text x={padL - 8} y={24}>+10%</text>
@@ -437,7 +498,7 @@ export function Check1Tab() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
-          {CHECK1_REGIMES.map((r) => (
+          {regimeCards.map((r) => (
             <article key={r.title} className="bg-dark-surface border border-border-subtle rounded-md p-md">
               <header className="flex items-center justify-between mb-sm">
                 <h3 className="font-label text-label-md text-text-primary">{r.title}</h3>

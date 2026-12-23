@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Calendar, Check, Copy, ExternalLink, X } from 'lucide-react';
+import { Calendar, CalendarRange, Check, ChevronDown, Copy, ExternalLink, SlidersHorizontal, X } from 'lucide-react';
 import {
   buildClientMemo,
+  buildDecisionChecklist,
   buildEirStatement,
   calculateTradingDays,
-  DECISION_CHECKLIST,
+  DataSplitConfig,
   DEFAULT_MEETING_DATE,
+  evaluatePolicyChecks,
   formatLongDate,
+  formatShortRange,
   HORIZON_START_DATE,
+  isDefaultDataSplit,
+  isDefaultPolicy,
+  PolicyConfig,
   STANCE_SIMULATIONS,
   StanceId,
   TabId,
 } from '../data/terminalData';
+import { DataSplitEditor } from './DataSplitEditor';
+import { PolicySettingsEditor } from './PolicySettingsEditor';
+import type { LiveAnalytics, LiveDataset } from '../lib/marketData';
 
 interface VoteModalProps {
   isOpen: boolean;
@@ -20,17 +29,22 @@ interface VoteModalProps {
   votedStance: StanceId | null;
   meetingDate: string;
   onChangeMeetingDate: (isoDate: string) => void;
+  dataSplit: DataSplitConfig;
+  onChangeDataSplit: (next: DataSplitConfig) => void;
+  policy: PolicyConfig;
+  onChangePolicy: (next: PolicyConfig) => void;
+  liveDataset: LiveDataset | null;
+  liveAnalytics: LiveAnalytics | null;
+  downloading: boolean;
+  downloadError: string | null;
+  onDownloadLatest: (endIso?: string) => Promise<void>;
+  onImportCsv: (dataset: LiveDataset) => void;
+  onClearLiveData: () => void;
   onSubmitVote: (stance: StanceId, note: string, meetingDate: string) => void;
   onClearVote: () => void;
   onNavigateTab: (tab: TabId) => void;
   savedNote: string;
 }
-
-const STANCE_OPTIONS: { id: StanceId; deltaDd: string; ruleText: string; rulePositive: boolean }[] = [
-  { id: 'sell', deltaDd: '0.00 pp', ruleText: 'BASELINE', rulePositive: true },
-  { id: 'hold', deltaDd: '+0.74 pp', ruleText: 'RECOMMENDED · WITHIN LIMIT', rulePositive: true },
-  { id: 'buy', deltaDd: '+1.18 pp', ruleText: 'BREACHES ≤ 1.00 pp LIMIT', rulePositive: false },
-];
 
 const DATE_PRESETS = [
   { label: '29 Jan 2027 (Default)', iso: '2027-01-29' },
@@ -46,6 +60,17 @@ export function VoteModal({
   votedStance,
   meetingDate,
   onChangeMeetingDate,
+  dataSplit,
+  onChangeDataSplit,
+  policy,
+  onChangePolicy,
+  liveDataset,
+  liveAnalytics,
+  downloading,
+  downloadError,
+  onDownloadLatest,
+  onImportCsv,
+  onClearLiveData,
   onSubmitVote,
   onClearVote,
   onNavigateTab,
@@ -55,6 +80,8 @@ export function VoteModal({
   const [draftDate, setDraftDate] = useState(meetingDate);
   const [note, setNote] = useState(savedNote);
   const [viewMode, setViewMode] = useState<'briefing' | 'memo'>('briefing');
+  const [splitExpanded, setSplitExpanded] = useState(false);
+  const [rulesExpanded, setRulesExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -63,6 +90,8 @@ export function VoteModal({
       setDraftDate(meetingDate);
       setNote(savedNote);
       setViewMode('briefing');
+      setSplitExpanded(false);
+      setRulesExpanded(false);
       setCopied(false);
     }
   }, [isOpen, votedStance, currentStance, meetingDate, savedNote]);
@@ -79,9 +108,50 @@ export function VoteModal({
   if (!isOpen) return null;
 
   const tradingDays = calculateTradingDays(HORIZON_START_DATE, draftDate);
-  const eir = buildEirStatement(selected, draftDate);
-  const memoText = buildClientMemo(selected, draftDate);
-  const passingCount = DECISION_CHECKLIST.filter((r) => r.pass).length;
+  const liveSummary = liveAnalytics && liveDataset
+    ? {
+        latestDate: liveDataset.latestDate,
+        train: liveAnalytics.train,
+        test: liveAnalytics.test,
+        all: liveAnalytics.all,
+      }
+    : null;
+  const ev = evaluatePolicyChecks(policy, liveSummary);
+  const tolStr = policy.maxDdTolerancePp.toFixed(2);
+  const checklist = buildDecisionChecklist(dataSplit, liveSummary, policy);
+  const eir = buildEirStatement(selected, draftDate, dataSplit, liveSummary, policy);
+  const memoText = buildClientMemo(selected, draftDate, dataSplit, liveSummary, policy);
+  const passingCount = checklist.filter((r) => r.pass).length;
+  const customSplit = !isDefaultDataSplit(dataSplit);
+  const customPolicy = !isDefaultPolicy(policy);
+  const dynamicStanceOptions: { id: StanceId; deltaDd: string; ruleText: string; rulePositive: boolean }[] = [
+    {
+      id: 'sell',
+      deltaDd: '0.00 pp',
+      ruleText: ev.recommendedStance === 'sell' ? 'RECOMMENDED · BASELINE' : 'BASELINE',
+      rulePositive: true,
+    },
+    {
+      id: 'hold',
+      deltaDd: '+0.74 pp',
+      ruleText: ev.holdWithinLimit
+        ? ev.recommendedStance === 'hold'
+          ? `RECOMMENDED · ≤ ${tolStr} pp`
+          : `WITHIN ≤ ${tolStr} pp`
+        : `BREACHES ≤ ${tolStr} pp LIMIT`,
+      rulePositive: ev.holdWithinLimit,
+    },
+    {
+      id: 'buy',
+      deltaDd: '+1.18 pp',
+      ruleText: ev.buyWithinLimit
+        ? ev.recommendedStance === 'buy'
+          ? `RECOMMENDED · ≤ ${tolStr} pp`
+          : `WITHIN ≤ ${tolStr} pp`
+        : `BREACHES ≤ ${tolStr} pp LIMIT`,
+      rulePositive: ev.buyWithinLimit,
+    },
+  ];
 
   const handleDateUpdate = (nextIso: string) => {
     if (!nextIso) return;
@@ -119,10 +189,10 @@ export function VoteModal({
         <div className="px-lg py-md border-b border-border-subtle flex items-start justify-between gap-md shrink-0">
           <div>
             <h2 id="vote-modal-title" className="font-title text-title-sm font-semibold text-text-primary">
-              Committee Decision Briefing &amp; Vote — Northbridge University Endowment
+              CDAR 2026 Capstone — Committee Briefing &amp; Vote
             </h2>
             <p className="font-body text-body-sm text-text-muted mt-0.5 tabular-nums">
-              All 4 check verdicts, EIR executive summary, editable meeting date, and committee ballot.
+              Northbridge University Endowment · Prepared by Esther Heng, Sheena Poh &amp; Vincent Su
             </p>
           </div>
           <button
@@ -181,6 +251,102 @@ export function VoteModal({
             </div>
           </div>
 
+          {/* 1b. Collapsible Training & Test Data Split */}
+          <div className="bg-dark-surface border border-border-subtle rounded-md overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setSplitExpanded((v) => !v)}
+              aria-expanded={splitExpanded}
+              className="w-full px-md py-sm flex flex-wrap items-center justify-between gap-sm hover:bg-dark-surface-elevated transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-start gap-sm min-w-0">
+                <CalendarRange className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-xs flex-wrap">
+                    <span className="font-label text-label-md font-semibold text-text-primary">
+                      Training &amp; Test Date Ranges
+                    </span>
+                    {customSplit && (
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/30">
+                        CUSTOM
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-body text-body-sm text-text-muted tabular-nums">
+                    Train: <span className="text-text-primary">{formatShortRange(dataSplit.trainStart, dataSplit.trainEnd)}</span>
+                    {' · '}
+                    Test: <span className="text-positive">{formatShortRange(dataSplit.testStart, dataSplit.testEnd)}</span>
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-xs font-label text-label-sm text-text-muted shrink-0">
+                <span>{splitExpanded ? 'Hide' : 'Edit split'}</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${splitExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </span>
+            </button>
+            {splitExpanded && (
+              <div className="px-md pb-md pt-sm border-t border-border-subtle bg-dark-surface-container/40">
+                <DataSplitEditor
+                  value={dataSplit}
+                  onApply={(next) => onChangeDataSplit(next)}
+                  liveDataset={liveDataset}
+                  downloading={downloading}
+                  downloadError={downloadError}
+                  onDownloadLatest={onDownloadLatest}
+                  onImportCsv={onImportCsv}
+                  onClearLiveData={onClearLiveData}
+                  compact
+                />
+              </div>
+            )}
+          </div>
+
+          {/* 1c. Collapsible Committee Policy Tolerances */}
+          <div className="bg-dark-surface border border-border-subtle rounded-md overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setRulesExpanded((v) => !v)}
+              aria-expanded={rulesExpanded}
+              className="w-full px-md py-sm flex flex-wrap items-center justify-between gap-sm hover:bg-dark-surface-elevated transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-start gap-sm min-w-0">
+                <SlidersHorizontal className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-xs flex-wrap">
+                    <span className="font-label text-label-md font-semibold text-text-primary">
+                      Committee Policy Tolerances
+                    </span>
+                    {customPolicy && (
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/30">
+                        CUSTOM
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-body text-body-sm text-text-muted tabular-nums">
+                    ΔDD ≤ <span className="text-text-primary">{tolStr} pp</span>
+                    {' · '}ρ-gap ≤ <span className="text-text-primary">+{policy.maxRhoMargin.toFixed(2)}</span>
+                    {' · '}Crash ≥ <span className="text-text-primary">{policy.minCrisisBtcPct.toFixed(0)}%</span>
+                    {' · '}DM α = <span className="text-text-primary">{policy.dmAlpha.toFixed(2)}</span>
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-xs font-label text-label-sm text-text-muted shrink-0">
+                <span>{rulesExpanded ? 'Hide' : 'Configure rules'}</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${rulesExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </span>
+            </button>
+            {rulesExpanded && (
+              <div className="px-md pb-md pt-sm border-t border-border-subtle bg-dark-surface-container/40">
+                <PolicySettingsEditor
+                  value={policy}
+                  onChange={onChangePolicy}
+                  liveSummary={liveSummary}
+                  compact
+                />
+              </div>
+            )}
+          </div>
+
           {/* 2. View Toggle: Briefing (4 Checks + EIR) vs Client Memo */}
           <div className="flex flex-wrap items-center justify-between gap-sm">
             <div className="inline-flex items-center bg-dark-surface rounded-sm border border-border-subtle p-xs gap-xs">
@@ -227,11 +393,11 @@ export function VoteModal({
                     Automatic Decision Checklist (4 Checks)
                   </h3>
                   <span className="font-mono text-mono-sm text-text-muted tabular-nums">
-                    {passingCount} / {DECISION_CHECKLIST.length} PASS
+                    {passingCount} / {checklist.length} PASS
                   </span>
                 </div>
                 <div className="divide-y divide-border-subtle">
-                  {DECISION_CHECKLIST.map((row) => (
+                  {checklist.map((row) => (
                     <button
                       key={row.check}
                       type="button"
@@ -263,11 +429,13 @@ export function VoteModal({
                   ))}
                 </div>
                 <div className="px-md py-sm border-t border-border-subtle bg-dark-surface-container/50 mt-auto">
-                  <p className="font-body text-body-sm text-text-muted">
+                  <p className="font-body text-body-sm text-text-muted tabular-nums">
                     <span className="text-text-primary font-semibold">Rule: </span>
-                    BUY requires Checks 1 &amp; 2 passing in both eras. SELL triggers if Check 2 fails
-                    and HOLD exceeds 1.00 pp deeper drawdown. Otherwise{' '}
-                    <span className="text-positive font-semibold">HOLD (4% Bitcoin)</span>.
+                    BUY requires Checks 1 &amp; 2 passing plus BUY ≤ {tolStr} pp. SELL triggers if HOLD breaches {tolStr} pp. Current rule outcome:{' '}
+                    <span className={ev.recommendedStance === 'sell' ? 'text-negative font-semibold' : 'text-positive font-semibold'}>
+                      {ev.recommendedStance.toUpperCase()} ({STANCE_SIMULATIONS[ev.recommendedStance].weightPct}% BTC)
+                    </span>
+                    .
                   </p>
                 </div>
               </div>
@@ -324,7 +492,7 @@ export function VoteModal({
               Cast Committee Vote
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-sm">
-              {STANCE_OPTIONS.map((opt) => {
+              {dynamicStanceOptions.map((opt) => {
                 const sim = STANCE_SIMULATIONS[opt.id];
                 const isSelected = selected === opt.id;
                 return (

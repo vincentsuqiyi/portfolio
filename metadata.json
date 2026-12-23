@@ -1,6 +1,6 @@
 {
-  "name": "Northbridge Endowment Terminal",
-  "description": "Quantitative endowment research terminal evaluating Bitcoin as digital gold across normal days, 21 crises, ARIMAX timing, and portfolio drawdown limits.",
+  "name": "CDAR 2026 Capstone",
+  "description": "CDAR 2026 Capstone by Esther Heng, Sheena Poh & Vincent Su. Quantitative research terminal evaluating Bitcoin as digital gold for the Northbridge University Endowment across normal days, 21 crises, ARIMAX timing, and portfolio drawdown limits.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

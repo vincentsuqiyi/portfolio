@@ -16,7 +16,11 @@ const STRESS_TABS: { id: StressMode; label: string }[] = [
   { id: 'vix30', label: 'VIX > 30 Regimes' },
 ];
 
-export function Check2Tab() {
+interface Check2TabProps {
+  checkPass: boolean;
+}
+
+export function Check2Tab({ checkPass }: Check2TabProps) {
   const [stressMode, setStressMode] = useState<StressMode>('crises');
   const [showAssets, setShowAssets] = useState({ btc: true, gld: true, spx: true });
   const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null);
@@ -81,8 +85,12 @@ export function Check2Tab() {
                 <h1 className="font-title text-title-sm text-text-primary">
                   Check 2: Crash Days — Tail-Risk &amp; Crisis Stress Test
                 </h1>
-                <span className="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative">
-                  FAIL
+                <span
+                  className={`font-label text-label-sm px-xs py-xs rounded-sm ${
+                    checkPass ? 'bg-positive-container text-positive' : 'bg-negative-container text-negative'
+                  }`}
+                >
+                  {checkPass ? 'PASS' : 'FAIL'}
                 </span>
               </div>
 
@@ -134,7 +142,13 @@ export function Check2Tab() {
             </div>
           </div>
 
-          <CheckExplainer checkId="check2" />
+          <CheckExplainer
+            checkId="check2"
+            verdictOverride={{
+              passed: checkPass,
+              verdictLabel: checkPass ? 'PASS (UNDER TOLERANCE)' : 'FAIL',
+            }}
+          />
 
           {/* Top Chart: Grouped Bar Chart */}
           <div className="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">
