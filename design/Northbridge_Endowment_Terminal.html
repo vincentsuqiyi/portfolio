@@ -1,0 +1,821 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Northbridge Endowment Terminal — Is Bitcoin Truly Digital Gold?</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="83f73f6a4e48060e===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2962FF',
+        'on-primary': '#FFFFFF',
+        'accent': '#257DE0',
+        'positive': '#18A089',
+        'on-positive': '#0D1117',
+        'positive-container': '#112B28',
+        'negative': '#F34D5A',
+        'on-negative': '#131722',
+        'negative-container': '#2F1920',
+        'warning': '#F59E0B',
+        'warning-container': '#2B2415',
+        'btc-orange': '#F47230',
+        'gold-blue': '#257DE0',
+        'sp500-teal': '#00B894',
+        'border-subtle': '#2A2E39',
+        'border-strong': '#363A45',
+        'text-primary': '#D1D4DC',
+        'text-muted': '#8A8D98',
+        'dark-surface': '#131722',
+        'dark-on-surface': '#D1D4DC',
+        'dark-surface-container': '#1E222D',
+        'dark-on-surface-container': '#D1D4DC',
+        'dark-surface-elevated': '#252A36',
+        'dark-on-surface-elevated': '#D1D4DC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col bg-dark-surface text-text-primary">
+
+    <!-- 1. Top Navigation Bar (48px) -->
+    <header class="h-12 min-h-12 bg-dark-surface-container border-b border-border-subtle px-md flex items-center justify-between gap-sm shrink-0">
+      <!-- Left: App Logo + Active Analysis Selector Pill -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-xs shrink-0">
+          <div class="w-6 h-6 rounded-sm bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">candlestick_chart</span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary whitespace-nowrap">Northbridge</span>
+        </div>
+
+        <div class="h-4 w-px bg-border-subtle"></div>
+
+        <div class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-btc-orange shrink-0"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">BTC / GLD / SP500TR</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted hidden 2xl:inline">— Northbridge Capstone</span>
+        </div>
+      </div>
+
+      <!-- Center: Tab Navigation -->
+      <nav aria-label="Research Checks" class="flex items-center min-w-0 overflow-x-auto">
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Terminal Modules" class="flex items-center gap-xs">
+            <button role="tab" id="nav-overview" aria-selected="true" data-tab="overview" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+            </button>
+            <button role="tab" id="nav-check1" aria-selected="false" data-tab="check1" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 1: Normal Days</span>
+            </button>
+            <button role="tab" id="nav-check2" aria-selected="false" data-tab="check2" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 2: Crash Days</span>
+            </button>
+            <button role="tab" id="nav-check3" aria-selected="false" data-tab="check3" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 3: Timing</span>
+            </button>
+            <button role="tab" id="nav-check4" aria-selected="false" data-tab="check4" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 4: Portfolio</span>
+            </button>
+            <button role="tab" id="nav-crises" aria-selected="false" data-tab="crises" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">21 Crises</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right: Date Split Pill + Primary Action Button -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="hidden xl:inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle tabular-nums whitespace-nowrap">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Train: 2018–22</span>
+          <span class="text-border-strong">|</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Test: 2023–Oct 26</span>
+          <span class="text-border-strong">|</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-positive">Live: Nov 26</span>
+        </div>
+
+        <button id="vote-action-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-xs px-sm py-xs bg-primary text-on-primary rounded-sm border border-primary hover:opacity-90 transition-opacity duration-state-change cursor-pointer tabular-nums whitespace-nowrap">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">how_to_vote</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Vote: 29 Jan 2027</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Split Chart Area (~70%) + Right Watchlist/Scorecard Sidebar (~30%) -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 border-b border-border-subtle">
+
+      <!-- 2. Main Chart Area (~70% -> 8/12 or 9/12, let's use lg:col-span-8 xl:col-span-9 for ~70-75% / ~25-30%) -->
+      <section aria-label="Primary Financial Charts" class="lg:col-span-8 xl:col-span-9 flex flex-col border-r border-border-subtle bg-dark-surface">
+
+        <!-- Chart Header Toolbar -->
+        <div class="px-md py-sm bg-dark-surface-container border-b border-border-subtle flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-md flex-wrap">
+            <div class="flex items-center gap-xs">
+              <h1 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Is Bitcoin Truly Digital Gold?</h1>
+              <span id="active-module-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-dark-surface border border-border-subtle text-text-muted">Overview</span>
+            </div>
+
+            <!-- Timeframe Toggles -->
+            <div class="inline-flex items-center bg-dark-surface rounded-sm border border-border-subtle p-xs gap-xs" role="group" aria-label="Timeframe">
+              <button type="button" data-tf="1D" class="tf-btn px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">1D</span>
+              </button>
+              <button type="button" data-tf="1W" class="tf-btn px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">1W</span>
+              </button>
+              <button type="button" data-tf="90D" class="tf-btn px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">90D Rolling</span>
+              </button>
+              <button type="button" data-tf="ALL" aria-pressed="true" class="tf-btn px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">2018–2026</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Asset Comparison Chips -->
+          <div class="flex items-center gap-xs" role="group" aria-label="Asset Series Toggles">
+            <button type="button" data-series="btc" aria-pressed="true" class="series-chip inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-strong text-text-primary cursor-pointer transition-opacity duration-state-change">
+              <span class="w-2.5 h-2.5 rounded-full bg-btc-orange"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Bitcoin</span>
+            </button>
+            <button type="button" data-series="gld" aria-pressed="true" class="series-chip inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-strong text-text-primary cursor-pointer transition-opacity duration-state-change">
+              <span class="w-2.5 h-2.5 rounded-full bg-gold-blue"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Gold</span>
+            </button>
+            <button type="button" data-series="sp500" aria-pressed="true" class="series-chip inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-strong text-text-primary cursor-pointer transition-opacity duration-state-change">
+              <span class="w-2.5 h-2.5 rounded-full bg-sp500-teal"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">S&amp;P 500</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Chart Panel: Growth of $1 (Log Scale, Jan 2018 – Oct 2026) -->
+        <div class="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">
+          <!-- Top-Left Legend Overlay -->
+          <div class="flex flex-wrap items-center justify-between gap-sm mb-sm z-10">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Growth of $1 (Log Scale, Jan 2018 – Oct 2026)</span>
+              <div class="flex flex-wrap items-center gap-md tabular-nums">
+                <div class="inline-flex items-center gap-xs">
+                  <span class="w-2 h-2 rounded-full bg-btc-orange"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">BTC-USD:</span>
+                  <span id="legend-btc" data-design-text-token="body-sm" class="font-body text-body-sm font-semibold text-btc-orange">$8.42</span>
+                </div>
+                <div class="inline-flex items-center gap-xs">
+                  <span class="w-2 h-2 rounded-full bg-gold-blue"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">GLD:</span>
+                  <span id="legend-gld" data-design-text-token="body-sm" class="font-body text-body-sm font-semibold text-text-primary">$2.18</span>
+                </div>
+                <div class="inline-flex items-center gap-xs">
+                  <span class="w-2 h-2 rounded-full bg-sp500-teal"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">^SP500TR:</span>
+                  <span id="legend-sp500" data-design-text-token="body-sm" class="font-body text-body-sm font-semibold text-sp500-teal">$2.89</span>
+                </div>
+                <span id="legend-date" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">Oct 2026</span>
+              </div>
+            </div>
+
+            <!-- Regime Key -->
+            <div class="flex items-center gap-md tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Log10 Scale</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">21 Crisis Events Shaded</span>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Main Chart -->
+          <div id="main-chart-wrap" class="relative flex-1 w-full min-h-60 select-none">
+            <svg id="main-chart-svg" viewBox="0 0 900 280" preserveAspectRatio="none" class="w-full h-64 block overflow-visible">
+              <!-- Horizontal Gridlines & Right Y-Axis Labels -->
+              <g id="main-grid" stroke="#2A2E39" stroke-width="1">
+                <line x1="0" y1="24" x2="845" y2="24"></line>
+                <line x1="0" y1="76" x2="845" y2="76"></line>
+                <line x1="0" y1="128" x2="845" y2="128"></line>
+                <line x1="0" y1="180" x2="845" y2="180"></line>
+                <line x1="0" y1="232" x2="845" y2="232"></line>
+              </g>
+              <!-- Crisis Shading Bands (e.g. Volmageddon 2018, COVID Mar 2020, 2022 Tightening, Aug 2024 Carry Unwind) -->
+              <g id="crisis-bands" opacity="0.14">
+                <rect x="35" y="10" width="22" height="245" fill="#F23645"></rect>
+                <rect x="210" y="10" width="26" height="245" fill="#F23645"></rect>
+                <rect x="405" y="10" width="58" height="245" fill="#F23645"></rect>
+                <rect x="645" y="10" width="18" height="245" fill="#F23645"></rect>
+                <rect x="760" y="10" width="20" height="245" fill="#F23645"></rect>
+              </g>
+              <!-- Train / Test / Live Split Dividers -->
+              <line x1="470" y1="10" x2="470" y2="255" stroke="#363A45" stroke-width="1" stroke-dasharray="4 4"></line>
+              <line x1="815" y1="10" x2="815" y2="255" stroke="#18A089" stroke-width="1" stroke-dasharray="3 3"></line>
+
+              <!-- Series Paths (populated & interactive via JS) -->
+              <path id="path-sp500" fill="none" stroke="#00B894" stroke-width="2" stroke-linejoin="round"></path>
+              <path id="path-gld" fill="none" stroke="#257DE0" stroke-width="2" stroke-linejoin="round"></path>
+              <path id="path-btc" fill="none" stroke="#F47230" stroke-width="2.2" stroke-linejoin="round"></path>
+
+              <!-- Right Y-Axis Labels -->
+              <g fill="#8A8D98" font-family="Inter, sans-serif" font-size="11" text-anchor="start">
+                <text x="852" y="28">$20.00</text>
+                <text x="852" y="80">$10.00</text>
+                <text x="852" y="132">$4.00</text>
+                <text x="852" y="184">$1.50</text>
+                <text x="852" y="236">$0.50</text>
+              </g>
+
+              <!-- X-Axis Labels -->
+              <g fill="#8A8D98" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">
+                <text x="30" y="272">2018</text>
+                <text x="135" y="272">2019</text>
+                <text x="240" y="272">2020</text>
+                <text x="345" y="272">2021</text>
+                <text x="450" y="272">2022</text>
+                <text x="555" y="272">2023</text>
+                <text x="660" y="272">2024</text>
+                <text x="765" y="272">2025</text>
+                <text x="835" y="272">Oct 26</text>
+              </g>
+
+              <!-- Crosshair Group -->
+              <g id="main-crosshair" style="display:none;">
+                <line id="main-ch-x" x1="0" y1="10" x2="0" y2="255" stroke="#8A8D98" stroke-width="1" stroke-dasharray="3 3"></line>
+                <circle id="dot-btc" r="4" fill="#F47230" stroke="#131722" stroke-width="1.5"></circle>
+                <circle id="dot-gld" r="4" fill="#257DE0" stroke="#131722" stroke-width="1.5"></circle>
+                <circle id="dot-sp500" r="4" fill="#00B894" stroke="#131722" stroke-width="1.5"></circle>
+              </g>
+            </svg>
+
+            <!-- Floating Crosshair Tooltip -->
+            <div id="chart-tooltip" class="hidden pointer-events-none absolute top-2 right-16 bg-dark-surface-container border border-border-strong rounded-sm px-sm py-xs tabular-nums z-20">
+              <div id="tt-date" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary mb-xs">Mar 2020</div>
+              <div class="flex items-center justify-between gap-md">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-btc-orange">BTC</span>
+                <span id="tt-btc" data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">$0.88</span>
+              </div>
+              <div class="flex items-center justify-between gap-md">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-gold-blue">GLD</span>
+                <span id="tt-gld" data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">$1.24</span>
+              </div>
+              <div class="flex items-center justify-between gap-md">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-sp500-teal">SP500</span>
+                <span id="tt-sp500" data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">$1.08</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-Pane Chart: 90-Day Rolling Correlation with Bitcoin -->
+        <div class="bg-dark-surface p-md flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-sm mb-xs">
+            <div class="flex items-center gap-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">90-Day Rolling Correlation with Bitcoin</span>
+              <div class="flex items-center gap-md tabular-nums">
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-2.5 h-0.5 bg-gold-blue inline-block"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">BTC–Gold:</span>
+                  <span id="corr-gld-val" data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">+0.14</span>
+                </span>
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-2.5 h-0.5 bg-sp500-teal inline-block"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">BTC–S&amp;P 500:</span>
+                  <span id="corr-sp-val" data-design-text-token="body-sm" class="font-body text-body-sm text-sp500-teal">+0.42</span>
+                </span>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted tabular-nums">Zero Line = 0.00</span>
+          </div>
+
+          <div class="w-full">
+            <svg id="corr-chart-svg" viewBox="0 0 900 130" preserveAspectRatio="none" class="w-full h-32 block overflow-visible">
+              <line x1="0" y1="20" x2="845" y2="20" stroke="#2A2E39" stroke-width="1"></line>
+              <!-- Dashed Horizontal Zero Line -->
+              <line x1="0" y1="65" x2="845" y2="65" stroke="#8A8D98" stroke-width="1" stroke-dasharray="4 4"></line>
+              <line x1="0" y1="110" x2="845" y2="110" stroke="#2A2E39" stroke-width="1"></line>
+
+              <path id="path-corr-sp" fill="none" stroke="#00B894" stroke-width="1.8" stroke-linejoin="round"></path>
+              <path id="path-corr-gld" fill="none" stroke="#257DE0" stroke-width="1.8" stroke-linejoin="round"></path>
+
+              <g fill="#8A8D98" font-family="Inter, sans-serif" font-size="11" text-anchor="start">
+                <text x="852" y="24">+0.80</text>
+                <text x="852" y="69">0.00</text>
+                <text x="852" y="114">-0.60</text>
+              </g>
+
+              <g id="corr-crosshair" style="display:none;">
+                <line id="corr-ch-x" x1="0" y1="5" x2="0" y2="120" stroke="#8A8D98" stroke-width="1" stroke-dasharray="3 3"></line>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Right Watchlist / Scorecard Sidebar (~30% -> 4/12 or 3/12) -->
+      <aside aria-label="Scorecard and Watchlist" class="lg:col-span-4 xl:col-span-3 bg-dark-surface-container flex flex-col divide-y divide-border-subtle">
+
+        <!-- Section 1: Live Decision Verdict Card -->
+        <div class="p-md">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-dark-surface border border-border-subtle rounded-md p-md">
+            <header class="flex items-center justify-between mb-xs">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Live Decision Verdict</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive">RECOMMENDED</span>
+            </header>
+            <div class="mb-sm">
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary tabular-nums">HOLD — 4% BTC</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted mt-xs">Maintains capped 4% sleeve; avoids equity-beta overexposure in crises.</p>
+            </div>
+            <footer class="flex items-center gap-xs pt-sm border-t border-border-subtle">
+              <button type="button" data-stance="sell" class="stance-pill flex-1 px-sm py-xs rounded-sm border border-border-subtle bg-dark-surface-container text-text-muted hover:text-text-primary hover:border-border-strong transition-colors duration-state-change cursor-pointer tabular-nums">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">SELL (0% BTC)</span>
+              </button>
+              <button type="button" data-stance="buy" class="stance-pill flex-1 px-sm py-xs rounded-sm border border-border-subtle bg-dark-surface-container text-text-muted hover:text-text-primary hover:border-border-strong transition-colors duration-state-change cursor-pointer tabular-nums">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">BUY (6% BTC)</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+
+        <!-- Section 2: 4-Check Pass/Fail Matrix -->
+        <div class="p-md">
+          <div class="flex items-center justify-between mb-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">4-Check Pass/Fail Matrix</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted tabular-nums">2 / 4 PASS</span>
+          </div>
+          <div data-component-id="table-compact" data-component-type="table" data-component-variant="compact" class="border border-border-subtle rounded-sm overflow-hidden bg-dark-surface">
+            <table class="w-full text-left border-collapse">
+              <tbody class="divide-y divide-border-subtle">
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-sm">
+                    <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Check 1 (Normal Days)</div>
+                    <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted tabular-nums">ρ(BTC,SPX)=+0.34 vs GLD +0.11</div>
+                  </td>
+                  <td class="px-sm py-sm text-right">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative">FAIL</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-sm">
+                    <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Check 2 (Crash Days)</div>
+                    <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted tabular-nums">21-Crisis Avg: -18.4% vs GLD +2.1%</div>
+                  </td>
+                  <td class="px-sm py-sm text-right">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative">FAIL</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-sm">
+                    <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Check 3 (Market Timing / ARIMAX)</div>
+                    <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted tabular-nums">OOS Sharpe +0.18 vs Static</div>
+                  </td>
+                  <td class="px-sm py-sm text-right">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive">PASS</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-sm">
+                    <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Check 4 (Drawdown Limit ≤ 1.0 pp)</div>
+                    <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted tabular-nums">4% BTC Max DD Impact: +0.74 pp</div>
+                  </td>
+                  <td class="px-sm py-sm text-right">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive whitespace-nowrap">WITHIN LIMIT</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Asset Watchlist -->
+        <div class="p-md flex-1">
+          <div class="flex items-center justify-between mb-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Asset Watchlist</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Ann. Volatility</span>
+          </div>
+          <div class="border border-border-subtle rounded-sm overflow-hidden bg-dark-surface">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle bg-dark-surface-container">
+                  <th scope="col" class="px-sm py-xs text-text-muted">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Ticker</span>
+                  </th>
+                  <th scope="col" class="px-sm py-xs text-text-muted">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Name</span>
+                  </th>
+                  <th scope="col" class="px-sm py-xs text-right text-text-muted">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Vol %</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle tabular-nums">
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs whitespace-nowrap"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-btc-orange">BTC-USD / IBIT</span></td>
+                  <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Bitcoin</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">61.4%</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">GLD</span></td>
+                  <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Gold ETF</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">14.8%</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sp500-teal">^SP500TR</span></td>
+                  <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">S&amp;P 500 Total Return</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">17.2%</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">^NDX</span></td>
+                  <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Nasdaq-100</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">22.6%</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">AGG</span></td>
+                  <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">US Bonds</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">6.1%</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">^VIX</span></td>
+                  <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Fear Index</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-negative">78.3%</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">DX-Y.NYB</span></td>
+                  <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">US Dollar</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">7.4%</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">BZ=F</span></td>
+                  <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Brent Crude</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">34.9%</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 4. Bottom Analytics Strip (Full Width, Compact Strategy Tester Panel) -->
+    <section aria-label="Monte Carlo Simulation Strip" class="bg-dark-surface-container px-md py-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm mb-sm">
+        <div class="flex items-center gap-md">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">10,000 Simulated Futures (61 Trading Days to 29 Jan 2027)</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Block-Bootstrap Strategy Tester</span>
+        </div>
+
+        <div class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-positive-container border border-border-subtle">
+          <span class="w-2 h-2 rounded-full bg-positive"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Nov 2026 Live Reality Check:</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-positive">Inside 90% Band</span>
+        </div>
+      </div>
+
+      <!-- 3 Clean Metric Cards Side-by-Side -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+        <!-- Card 1: SELL (0% BTC) -->
+        <article id="sim-card-sell" data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="sim-card bg-dark-surface border border-border-subtle rounded-md p-md flex flex-col justify-between transition-colors duration-state-change">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">SELL (0% BTC)</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Zero Crypto Risk</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Worst 5%</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-negative">-3.14%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Median</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-positive">+1.85%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Best 5%</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-positive">+7.42%</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: HOLD (4% BTC) -->
+        <article id="sim-card-hold" data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="sim-card bg-dark-surface border border-primary rounded-md p-md flex flex-col justify-between transition-colors duration-state-change">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">HOLD (4% BTC)</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive">ACTIVE VERDICT</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Worst 5%</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-negative">-3.82%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Median</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-positive">+2.41%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Best 5%</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-positive">+10.64%</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: BUY (6% BTC) -->
+        <article id="sim-card-buy" data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="sim-card bg-dark-surface border border-border-subtle rounded-md p-md flex flex-col justify-between transition-colors duration-state-change">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">BUY (6% BTC)</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Max Policy Cap</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Worst 5%</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-negative">-4.45%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Median</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-positive">+2.76%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Best 5%</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md font-semibold text-positive">+12.38%</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Interactive Chart & Terminal Script -->
+  <script>
+    (function () {
+      // Empirical-style monthly series Jan 2018 -> Oct 2026 (36 sample points for crisp rendering)
+      const data = [
+        { date: "Jan 2018", btc: 1.00, gld: 1.00, sp500: 1.00, corrGld: 0.04, corrSp: 0.12 },
+        { date: "Apr 2018", btc: 0.68, gld: 0.99, sp500: 0.96, corrGld: -0.05, corrSp: 0.18 },
+        { date: "Jul 2018", btc: 0.62, gld: 0.92, sp500: 1.03, corrGld: -0.10, corrSp: 0.08 },
+        { date: "Oct 2018", btc: 0.48, gld: 0.91, sp500: 0.99, corrGld: 0.02, corrSp: 0.21 },
+        { date: "Jan 2019", btc: 0.31, gld: 0.98, sp500: 0.98, corrGld: 0.11, corrSp: 0.15 },
+        { date: "Apr 2019", btc: 0.45, gld: 0.96, sp500: 1.09, corrGld: 0.08, corrSp: 0.05 },
+        { date: "Jul 2019", btc: 0.89, gld: 1.07, sp500: 1.13, corrGld: 0.22, corrSp: -0.04 },
+        { date: "Oct 2019", btc: 0.76, gld: 1.12, sp500: 1.14, corrGld: 0.18, corrSp: 0.02 },
+        { date: "Jan 2020", btc: 0.78, gld: 1.18, sp500: 1.24, corrGld: 0.15, corrSp: 0.10 },
+        { date: "Mar 2020", btc: 0.54, gld: 1.19, sp500: 0.98, corrGld: 0.28, corrSp: 0.54 },
+        { date: "Jul 2020", btc: 0.92, gld: 1.42, sp500: 1.25, corrGld: 0.36, corrSp: 0.42 },
+        { date: "Oct 2020", btc: 1.18, gld: 1.41, sp500: 1.32, corrGld: 0.24, corrSp: 0.38 },
+        { date: "Jan 2021", btc: 2.95, gld: 1.39, sp500: 1.46, corrGld: 0.14, corrSp: 0.29 },
+        { date: "Apr 2021", btc: 4.80, gld: 1.32, sp500: 1.63, corrGld: 0.09, corrSp: 0.31 },
+        { date: "Jul 2021", btc: 3.15, gld: 1.36, sp500: 1.72, corrGld: 0.12, corrSp: 0.35 },
+        { date: "Nov 2021", btc: 5.42, gld: 1.38, sp500: 1.86, corrGld: 0.18, corrSp: 0.44 },
+        { date: "Feb 2022", btc: 3.40, gld: 1.43, sp500: 1.74, corrGld: 0.05, corrSp: 0.58 },
+        { date: "Jun 2022", btc: 1.72, gld: 1.37, sp500: 1.51, corrGld: 0.11, corrSp: 0.64 },
+        { date: "Nov 2022", btc: 1.45, gld: 1.31, sp500: 1.56, corrGld: 0.16, corrSp: 0.59 },
+        { date: "Feb 2023", btc: 1.98, gld: 1.39, sp500: 1.62, corrGld: 0.21, corrSp: 0.48 },
+        { date: "Jun 2023", btc: 2.45, gld: 1.46, sp500: 1.78, corrGld: 0.19, corrSp: 0.36 },
+        { date: "Oct 2023", btc: 2.82, gld: 1.49, sp500: 1.74, corrGld: 0.15, corrSp: 0.33 },
+        { date: "Jan 2024", btc: 3.68, gld: 1.54, sp500: 1.96, corrGld: 0.12, corrSp: 0.39 },
+        { date: "Apr 2024", btc: 5.35, gld: 1.76, sp500: 2.04, corrGld: 0.24, corrSp: 0.41 },
+        { date: "Aug 2024", btc: 4.82, gld: 1.88, sp500: 2.15, corrGld: 0.17, corrSp: 0.52 },
+        { date: "Nov 2024", btc: 7.40, gld: 1.98, sp500: 2.38, corrGld: 0.10, corrSp: 0.45 },
+        { date: "Mar 2025", btc: 6.95, gld: 2.06, sp500: 2.44, corrGld: 0.13, corrSp: 0.49 },
+        { date: "Jul 2025", btc: 7.80, gld: 2.11, sp500: 2.62, corrGld: 0.16, corrSp: 0.40 },
+        { date: "Nov 2025", btc: 8.15, gld: 2.14, sp500: 2.71, corrGld: 0.12, corrSp: 0.38 },
+        { date: "Mar 2026", btc: 7.65, gld: 2.19, sp500: 2.76, corrGld: 0.15, corrSp: 0.44 },
+        { date: "Jul 2026", btc: 8.10, gld: 2.16, sp500: 2.83, corrGld: 0.13, corrSp: 0.41 },
+        { date: "Oct 2026", btc: 8.42, gld: 2.18, sp500: 2.89, corrGld: 0.14, corrSp: 0.42 }
+      ];
+
+      const W = 845;
+      const logMin = Math.log10(0.25);
+      const logMax = Math.log10(25.0);
+
+      function yLog(val) {
+        const norm = (Math.log10(val) - logMin) / (logMax - logMin);
+        return 240 - norm * 220;
+      }
+
+      function yCorr(val) {
+        // range -0.60 to +0.80 -> y from 110 to 20 (zero at 65)
+        // linear map: +0.80 -> 20, 0.00 -> 65, -0.60 -> 110
+        if (val >= 0) return 65 - (val / 0.80) * 45;
+        return 65 + (Math.abs(val) / 0.60) * 45;
+      }
+
+      function buildPath(pts, yFn) {
+        return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${yFn(p.v).toFixed(1)}`).join(' ');
+      }
+
+      function renderCharts(sliceStart) {
+        const subset = data.slice(sliceStart);
+        const n = subset.length;
+        const btcPts = [], gldPts = [], spPts = [], corrGldPts = [], corrSpPts = [];
+        subset.forEach((d, i) => {
+          const x = (i / (n - 1)) * W;
+          btcPts.push({ x, v: d.btc });
+          gldPts.push({ x, v: d.gld });
+          spPts.push({ x, v: d.sp500 });
+          corrGldPts.push({ x, v: d.corrGld });
+          corrSpPts.push({ x, v: d.corrSp });
+        });
+
+        document.getElementById('path-btc').setAttribute('d', buildPath(btcPts, yLog));
+        document.getElementById('path-gld').setAttribute('d', buildPath(gldPts, yLog));
+        document.getElementById('path-sp500').setAttribute('d', buildPath(spPts, yLog));
+        document.getElementById('path-corr-gld').setAttribute('d', buildPath(corrGldPts, yCorr));
+        document.getElementById('path-corr-sp').setAttribute('d', buildPath(corrSpPts, yCorr));
+        return subset;
+      }
+
+      let activeSubset = renderCharts(0);
+
+      // Crosshair interaction
+      const mainSvg = document.getElementById('main-chart-svg');
+      const mainCh = document.getElementById('main-crosshair');
+      const corrCh = document.getElementById('corr-crosshair');
+      const tooltip = document.getElementById('chart-tooltip');
+
+      mainSvg.addEventListener('mousemove', function (e) {
+        const rect = mainSvg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * 900;
+        const clampedX = Math.max(0, Math.min(W, relX));
+        const idx = Math.round((clampedX / W) * (activeSubset.length - 1));
+        const d = activeSubset[idx];
+        const snapX = (idx / (activeSubset.length - 1)) * W;
+
+        mainCh.style.display = 'block';
+        corrCh.style.display = 'block';
+        tooltip.classList.remove('hidden');
+
+        document.getElementById('main-ch-x').setAttribute('x1', snapX);
+        document.getElementById('main-ch-x').setAttribute('x2', snapX);
+        document.getElementById('corr-ch-x').setAttribute('x1', snapX);
+        document.getElementById('corr-ch-x').setAttribute('x2', snapX);
+
+        document.getElementById('dot-btc').setAttribute('cx', snapX);
+        document.getElementById('dot-btc').setAttribute('cy', yLog(d.btc));
+        document.getElementById('dot-gld').setAttribute('cx', snapX);
+        document.getElementById('dot-gld').setAttribute('cy', yLog(d.gld));
+        document.getElementById('dot-sp500').setAttribute('cx', snapX);
+        document.getElementById('dot-sp500').setAttribute('cy', yLog(d.sp500));
+
+        document.getElementById('tt-date').textContent = d.date;
+        document.getElementById('tt-btc').textContent = '$' + d.btc.toFixed(2);
+        document.getElementById('tt-gld').textContent = '$' + d.gld.toFixed(2);
+        document.getElementById('tt-sp500').textContent = '$' + d.sp500.toFixed(2);
+
+        document.getElementById('legend-btc').textContent = '$' + d.btc.toFixed(2);
+        document.getElementById('legend-gld').textContent = '$' + d.gld.toFixed(2);
+        document.getElementById('legend-sp500').textContent = '$' + d.sp500.toFixed(2);
+        document.getElementById('legend-date').textContent = d.date;
+
+        document.getElementById('corr-gld-val').textContent = (d.corrGld >= 0 ? '+' : '') + d.corrGld.toFixed(2);
+        document.getElementById('corr-sp-val').textContent = (d.corrSp >= 0 ? '+' : '') + d.corrSp.toFixed(2);
+      });
+
+      mainSvg.addEventListener('mouseleave', function () {
+        mainCh.style.display = 'none';
+        corrCh.style.display = 'none';
+        tooltip.classList.add('hidden');
+      });
+
+      // Series toggles
+      document.querySelectorAll('.series-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const active = btn.getAttribute('aria-pressed') === 'true';
+          btn.setAttribute('aria-pressed', String(!active));
+          btn.classList.toggle('opacity-40', active);
+          const s = btn.getAttribute('data-series');
+          if (s === 'btc') document.getElementById('path-btc').style.display = active ? 'none' : 'block';
+          if (s === 'gld') {
+            document.getElementById('path-gld').style.display = active ? 'none' : 'block';
+            document.getElementById('path-corr-gld').style.display = active ? 'none' : 'block';
+          }
+          if (s === 'sp500') {
+            document.getElementById('path-sp500').style.display = active ? 'none' : 'block';
+            document.getElementById('path-corr-sp').style.display = active ? 'none' : 'block';
+          }
+        });
+      });
+
+      // Timeframe toggles
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tf-btn').forEach(b => {
+            b.setAttribute('aria-pressed', 'false');
+            b.className = 'tf-btn px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer';
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'tf-btn px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer';
+          const tf = btn.getAttribute('data-tf');
+          if (tf === 'ALL') activeSubset = renderCharts(0);
+          else if (tf === '90D') activeSubset = renderCharts(20);
+          else if (tf === '1W') activeSubset = renderCharts(24);
+          else activeSubset = renderCharts(26);
+        });
+      });
+
+      // Top navigation tabs
+      const tabLabels = {
+        overview: 'Overview',
+        check1: 'Check 1: Normal Days',
+        check2: 'Check 2: Crash Days',
+        check3: 'Check 3: Timing',
+        check4: 'Check 4: Portfolio',
+        crises: '21 Crises'
+      };
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.nav-tab').forEach(t => {
+            t.setAttribute('aria-selected', 'false');
+            t.className = 'nav-tab px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer';
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.className = 'nav-tab px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer';
+          document.getElementById('active-module-badge').textContent = tabLabels[tab.getAttribute('data-tab')] || 'Overview';
+        });
+      });
+
+      // Stance quick pills highlight simulation card
+      document.querySelectorAll('.stance-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const st = pill.getAttribute('data-stance');
+          document.querySelectorAll('.sim-card').forEach(c => {
+            c.classList.remove('border-primary');
+            c.classList.add('border-border-subtle');
+          });
+          const target = document.getElementById('sim-card-' + st);
+          if (target) {
+            target.classList.remove('border-border-subtle');
+            target.classList.add('border-primary');
+          }
+        });
+      });
+
+      // Vote button feedback
+      const voteBtn = document.getElementById('vote-action-btn');
+      voteBtn.addEventListener('click', () => {
+        const span = voteBtn.querySelector('span[data-design-text-token]');
+        span.textContent = span.textContent === 'Vote: 29 Jan 2027' ? 'Voted: HOLD 4% BTC' : 'Vote: 29 Jan 2027';
+      });
+    })();
+  </script>
+
+
+</body></html>

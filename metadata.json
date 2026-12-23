@@ -1,0 +1,6 @@
+{
+  "name": "Northbridge Endowment Terminal",
+  "description": "Quantitative endowment research terminal evaluating Bitcoin as digital gold across normal days, 21 crises, ARIMAX timing, and portfolio drawdown limits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

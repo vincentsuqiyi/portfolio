@@ -1,0 +1,470 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21 Crises — Northbridge Endowment Terminal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="83f73f6a4e48060e===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2962FF',
+        'on-primary': '#FFFFFF',
+        'accent': '#257DE0',
+        'positive': '#18A089',
+        'on-positive': '#0D1117',
+        'positive-container': '#112B28',
+        'negative': '#F34D5A',
+        'on-negative': '#131722',
+        'negative-container': '#2F1920',
+        'warning': '#F59E0B',
+        'warning-container': '#2B2415',
+        'btc-orange': '#F47230',
+        'gold-blue': '#257DE0',
+        'sp500-teal': '#00B894',
+        'border-subtle': '#2A2E39',
+        'border-strong': '#363A45',
+        'text-primary': '#D1D4DC',
+        'text-muted': '#8A8D98',
+        'dark-surface': '#131722',
+        'dark-on-surface': '#D1D4DC',
+        'dark-surface-container': '#1E222D',
+        'dark-on-surface-container': '#D1D4DC',
+        'dark-surface-elevated': '#252A36',
+        'dark-on-surface-elevated': '#D1D4DC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col bg-dark-surface text-text-primary">
+
+    <!-- 1. Top Navigation Bar (48px) — Shell Parity -->
+    <header class="h-12 min-h-12 bg-dark-surface-container border-b border-border-subtle px-md flex items-center justify-between gap-sm shrink-0">
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-xs shrink-0">
+          <div class="w-6 h-6 rounded-sm bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">candlestick_chart</span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary whitespace-nowrap">Northbridge</span>
+        </div>
+
+        <div class="h-4 w-px bg-border-subtle"></div>
+
+        <div class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-btc-orange shrink-0"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">BTC / GLD / SP500TR</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted hidden 2xl:inline">— Northbridge Capstone</span>
+        </div>
+      </div>
+
+      <!-- Center: Tab Navigation -->
+      <nav aria-label="Research Checks" class="flex items-center min-w-0 overflow-x-auto">
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Terminal Modules" class="flex items-center gap-xs">
+            <button role="tab" id="nav-overview" aria-selected="false" data-tab="overview" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+            </button>
+            <button role="tab" id="nav-check1" aria-selected="false" data-tab="check1" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 1: Normal Days</span>
+            </button>
+            <button role="tab" id="nav-check2" aria-selected="false" data-tab="check2" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 2: Crash Days</span>
+            </button>
+            <button role="tab" id="nav-check3" aria-selected="false" data-tab="check3" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 3: Timing</span>
+            </button>
+            <button role="tab" id="nav-check4" aria-selected="false" data-tab="check4" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 4: Portfolio</span>
+            </button>
+            <button role="tab" id="nav-crises" aria-selected="true" data-tab="crises" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">21 Crises</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right: Date Split Pill + Primary Action Button -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="hidden xl:inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle tabular-nums whitespace-nowrap">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Train: 2018–22</span>
+          <span class="text-border-strong">|</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Test: 2023–Oct 26</span>
+          <span class="text-border-strong">|</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-positive">Live: Nov 26</span>
+        </div>
+
+        <button id="vote-action-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-xs px-sm py-xs bg-primary text-on-primary rounded-sm border border-primary hover:opacity-90 transition-opacity duration-state-change cursor-pointer tabular-nums whitespace-nowrap">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">how_to_vote</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Vote: 29 Jan 2027</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: 21 Crises Ledger (~70%) + Right Scorecard Sidebar (~30%) -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 border-b border-border-subtle">
+
+      <!-- 2. Main Crisis Ledger (~70%) -->
+      <section aria-label="21 Crises Empirical Ledger" class="lg:col-span-8 xl:col-span-9 flex flex-col border-r border-border-subtle bg-dark-surface">
+
+        <!-- Header Toolbar -->
+        <div class="px-md py-sm bg-dark-surface-container border-b border-border-subtle flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-md flex-wrap">
+            <div class="flex items-center gap-xs">
+              <h1 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">21 Crises — Full Crisis-by-Crisis Ledger (2018–2026)</h1>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative whitespace-nowrap">3 / 21 BTC POSITIVE</span>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="inline-flex items-center bg-dark-surface rounded-sm border border-border-subtle p-xs gap-xs tabular-nums" role="group" aria-label="Crisis Filter">
+              <button type="button" data-filter="all" aria-pressed="true" class="crisis-filter px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">All (21)</span>
+              </button>
+              <button type="button" data-filter="train" aria-pressed="false" class="crisis-filter px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Train 2018–22 (13)</span>
+              </button>
+              <button type="button" data-filter="test" aria-pressed="false" class="crisis-filter px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Test 2023–26 (8)</span>
+              </button>
+              <button type="button" data-filter="btcpos" aria-pressed="false" class="crisis-filter px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">BTC Positive (3)</span>
+              </button>
+            </div>
+          </div>
+
+          <span id="visible-count" data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted tabular-nums">Showing 21 of 21 episodes</span>
+        </div>
+
+        <!-- Full Crisis Ledger Table -->
+        <div class="flex-1 overflow-auto p-md">
+          <div data-component-id="table-compact" data-component-type="table" data-component-variant="compact" class="border border-border-subtle rounded-sm overflow-hidden bg-dark-surface">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle bg-dark-surface-container">
+                  <th scope="col" class="px-sm py-xs text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">#</span></th>
+                  <th scope="col" class="px-sm py-xs text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">Crisis Episode</span></th>
+                  <th scope="col" class="px-sm py-xs text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">Window</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">VIX Peak</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-btc-orange"><span data-design-text-token="label-sm" class="font-label text-label-sm">BTC-USD</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-text-primary"><span data-design-text-token="label-sm" class="font-label text-label-sm">GLD</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-sp500-teal"><span data-design-text-token="label-sm" class="font-label text-label-sm">^SP500TR</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">BTC–GLD</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">Hedge</span></th>
+                </tr>
+              </thead>
+              <tbody id="crises-tbody" class="divide-y divide-border-subtle tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Right Sidebar (~30%) -->
+      <aside aria-label="21 Crises Summary" class="lg:col-span-4 xl:col-span-3 bg-dark-surface-container flex flex-col divide-y divide-border-subtle">
+
+        <!-- Section 1: Digital Gold Win Rate -->
+        <div class="p-md">
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface border border-border-subtle rounded-md p-md">
+            <header class="flex items-center justify-between mb-xs">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Crisis Hedge Scorecard</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative">14.3% WIN</span>
+            </header>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary mb-xs">Gold Beats BTC in 18 / 21</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+              Gold delivered positive crisis returns in 17 of 21 equity stress windows (+2.1% mean). Bitcoin was positive in only 3 windows (-18.4% mean).
+            </p>
+          </article>
+        </div>
+
+        <!-- Section 2: Breakdown by Shock Taxonomy -->
+        <div class="p-md">
+          <div class="flex items-center justify-between mb-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Shock Taxonomy Breakdown</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">BTC Avg</span>
+          </div>
+          <div class="space-y-sm tabular-nums">
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <div>
+                <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Liquidity / Margin Shocks (7)</div>
+                <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">GLD +1.8% | SPX -14.1%</div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-negative">-26.4%</span>
+            </div>
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <div>
+                <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Rate / Inflation Shocks (6)</div>
+                <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">GLD +0.9% | SPX -11.8%</div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-negative">-21.2%</span>
+            </div>
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <div>
+                <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Geopolitical / Tariffs (4)</div>
+                <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">GLD +4.2% | SPX -8.4%</div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-negative">-9.6%</span>
+            </div>
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <div>
+                <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Banking / Sovereign Credit (4)</div>
+                <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">GLD +3.4% | SPX -6.9%</div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-positive">+2.1%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: 3 Positive BTC Exceptions -->
+        <div class="p-md flex-1">
+          <div class="flex items-center justify-between mb-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">3 BTC-Positive Exceptions</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-positive">PASS</span>
+          </div>
+          <div class="space-y-sm tabular-nums">
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <div>
+                <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">US-China Tariff Break (May 19)</div>
+                <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">GLD +1.2% | SPX -6.6%</div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-positive">+46.8%</span>
+            </div>
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <div>
+                <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">SVB Banking Crisis (Mar 23)</div>
+                <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">GLD +7.8% | SPX -4.9%</div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-positive">+22.4%</span>
+            </div>
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <div>
+                <div data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Sovereign Debt Stress (Oct 25)</div>
+                <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">GLD +5.1% | SPX -5.4%</div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-positive">+4.8%</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 4. Bottom Strip: 21-Crisis Aggregate Metrics -->
+    <section aria-label="21 Crises Aggregate Summary" class="bg-dark-surface-container px-md py-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm mb-sm">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Aggregate 21-Crisis Performance Summary (Jan 2018 – Oct 2026)</h2>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Empirical Conclusion: Gold Acts as Crisis Hedge; Bitcoin Acts as Risk Asset</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface border border-border-subtle rounded-md p-md">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-btc-orange">Bitcoin (BTC-USD)</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-negative-container text-negative">3 / 21 POSITIVE</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Win Rate</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-negative">14.3%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Mean Return</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-negative">-18.4%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Med vs GLD</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-negative">-19.8 pp</div>
+            </div>
+          </div>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface border border-border-subtle rounded-md p-md">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Gold (GLD)</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive">17 / 21 POSITIVE</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Win Rate</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-positive">81.0%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Mean Return</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-positive">+2.1%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Best Crisis</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-positive">+8.9%</div>
+            </div>
+          </div>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface border border-border-subtle rounded-md p-md">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-sp500-teal">S&amp;P 500 (^SP500TR)</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">STRESS TRIGGER</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Mean Return</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-negative">-11.2%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Median</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-negative">-9.8%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Avg VIX Peak</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-text-primary">34.6</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const crisesData = [
+        { id: 1, name: "Volmageddon", win: "Feb 2018", vix: 37.3, btc: -28.4, gld: 1.4, spx: -10.1, period: "train" },
+        { id: 2, name: "Trade War Escalation", win: "Mar 2018", vix: 24.9, btc: -31.2, gld: 0.8, spx: -5.4, period: "train" },
+        { id: 3, name: "EM Currency Contagion", win: "Aug 2018", vix: 16.9, btc: -14.8, gld: -2.1, spx: -3.2, period: "train" },
+        { id: 4, name: "Q4 Fed Tightening Selloff", win: "Oct–Dec 2018", vix: 36.1, btc: -41.2, gld: 5.8, spx: -19.4, period: "train" },
+        { id: 5, name: "US-China Tariff Breakdown", win: "May 2019", vix: 20.6, btc: 46.8, gld: 1.2, spx: -6.6, period: "train" },
+        { id: 6, name: "Repo Spike & Curve Inversion", win: "Aug 2019", vix: 24.6, btc: -9.4, gld: 6.4, spx: -4.8, period: "train" },
+        { id: 7, name: "COVID-19 Liquidity Crash", win: "Feb–Mar 2020", vix: 82.7, btc: -39.4, gld: -0.8, spx: -33.8, period: "train" },
+        { id: 8, name: "Second Wave Lockdown", win: "Oct 2020", vix: 40.3, btc: -6.2, gld: -0.4, spx: -7.5, period: "train" },
+        { id: 9, name: "China Mining & Leverage Flush", win: "May 2021", vix: 27.6, btc: -35.6, gld: 3.9, spx: -4.1, period: "train" },
+        { id: 10, name: "Delta Variant Growth Scare", win: "Sep 2021", vix: 28.8, btc: -11.4, gld: -3.1, spx: -5.2, period: "train" },
+        { id: 11, name: "Omicron & Fed Pivot", win: "Nov–Dec 2021", vix: 31.1, btc: -19.8, gld: 1.1, spx: -4.6, period: "train" },
+        { id: 12, name: "2022 Rate Shock & Crypto Winter", win: "Jan–Jun 2022", vix: 36.5, btc: -53.2, gld: -1.4, spx: -20.6, period: "train" },
+        { id: 13, name: "FTX Collapse & Contagion", win: "Nov 2022", vix: 26.1, btc: -22.8, gld: 6.2, spx: -3.2, period: "train" },
+        { id: 14, name: "SVB & Regional Banking Crisis", win: "Mar 2023", vix: 26.5, btc: 22.4, gld: 7.8, spx: -4.9, period: "test" },
+        { id: 15, name: "10Y Treasury 5% Yield Spike", win: "Sep–Oct 2023", vix: 21.7, btc: -4.2, gld: 2.3, spx: -8.6, period: "test" },
+        { id: 16, name: "Middle East Geopolitical Shock", win: "Apr 2024", vix: 19.2, btc: -14.6, gld: 3.7, spx: -5.5, period: "test" },
+        { id: 17, name: "Yen Carry Trade Unwind", win: "Aug 2024", vix: 65.7, btc: -16.8, gld: 1.9, spx: -8.5, period: "test" },
+        { id: 18, name: "Post-Election Rate Volatility", win: "Dec 2024", vix: 27.6, btc: -8.9, gld: 0.6, spx: -4.2, period: "test" },
+        { id: 19, name: "Tariff & Trade Policy Shock", win: "Apr 2025", vix: 44.8, btc: -12.4, gld: 4.6, spx: -12.1, period: "test" },
+        { id: 20, name: "Sovereign Debt Auction Stress", win: "Oct 2025", vix: 29.4, btc: 4.8, gld: 5.1, spx: -5.4, period: "test" },
+        { id: 21, name: "Q3 2026 Stagflation Scare", win: "Aug 2026", vix: 33.2, btc: -15.2, gld: 8.9, spx: -9.8, period: "test" }
+      ];
+
+      const tbody = document.getElementById('crises-tbody');
+      const countLabel = document.getElementById('visible-count');
+
+      function fmtPct(v) {
+        return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+      }
+
+      function renderRows(filter) {
+        const rows = crisesData.filter(c => {
+          if (filter === 'train') return c.period === 'train';
+          if (filter === 'test') return c.period === 'test';
+          if (filter === 'btcpos') return c.btc > 0;
+          return true;
+        });
+
+        countLabel.textContent = `Showing ${rows.length} of 21 episodes`;
+        tbody.innerHTML = rows.map(c => {
+          const spread = c.btc - c.gld;
+          const isPass = c.btc > 0;
+          return `
+            <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+              <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">${String(c.id).padStart(2, '0')}</span></td>
+              <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">${c.name}</span></td>
+              <td class="px-sm py-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted whitespace-nowrap">${c.win}</span></td>
+              <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">${c.vix.toFixed(1)}</span></td>
+              <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm ${c.btc >= 0 ? 'text-positive' : 'text-negative'}">${fmtPct(c.btc)}</span></td>
+              <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm ${c.gld >= 0 ? 'text-positive' : 'text-negative'}">${fmtPct(c.gld)}</span></td>
+              <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-negative">${fmtPct(c.spx)}</span></td>
+              <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm ${spread >= 0 ? 'text-positive' : 'text-negative'}">${(spread >= 0 ? '+' : '') + spread.toFixed(1)} pp</span></td>
+              <td class="px-sm py-xs text-right">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm ${isPass ? 'bg-positive-container text-positive' : 'bg-negative-container text-negative'}">${isPass ? 'PASS' : 'FAIL'}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderRows('all');
+
+      document.querySelectorAll('.crisis-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.crisis-filter').forEach(b => {
+            b.setAttribute('aria-pressed', 'false');
+            b.className = 'crisis-filter px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer';
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'crisis-filter px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer';
+          renderRows(btn.getAttribute('data-filter'));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

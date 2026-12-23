@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #2962FF;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #257DE0;
+  --color-positive: #18A089;
+  --color-on-positive: #0D1117;
+  --color-positive-container: #112B28;
+  --color-negative: #F34D5A;
+  --color-on-negative: #131722;
+  --color-negative-container: #2F1920;
+  --color-warning: #F59E0B;
+  --color-warning-container: #2B2415;
+  --color-btc-orange: #F47230;
+  --color-gold-blue: #257DE0;
+  --color-sp500-teal: #00B894;
+  --color-border-subtle: #2A2E39;
+  --color-border-strong: #363A45;
+  --color-text-primary: #D1D4DC;
+  --color-text-muted: #8A8D98;
+  --color-dark-surface: #131722;
+  --color-dark-on-surface: #D1D4DC;
+  --color-dark-surface-container: #1E222D;
+  --color-dark-on-surface-container: #D1D4DC;
+  --color-dark-surface-elevated: #252A36;
+  --color-dark-on-surface-elevated: #D1D4DC;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+
+  --font-display: "Inter", system-ui, -apple-system, sans-serif;
+  --font-headline: "Inter", system-ui, -apple-system, sans-serif;
+  --font-title: "Inter", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-label: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --text-display-md: 28px;
+  --text-display-md--line-height: 34px;
+  --text-display-md--letter-spacing: -0.5px;
+  --text-display-md--font-weight: 700;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--letter-spacing: 0px;
+  --text-title-sm--font-weight: 600;
+
+  --text-body-md: 13px;
+  --text-body-md--line-height: 18px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--letter-spacing: 0px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.1px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 14px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 500;
+
+  --transition-duration-state-change: 100ms;
+  --transition-duration-panel-enter: 180ms;
+}
+
+@layer base {
+  html, body {
+    background-color: #131722;
+    color: #D1D4DC;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Subtle dark scrollbars fitting the terminal chrome */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #131722;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2A2E39;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #363A45;
+  }
+}

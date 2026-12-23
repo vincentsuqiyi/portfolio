@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check 3: Timing (ARIMAX Diagnostics) — Northbridge Endowment Terminal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="83f73f6a4e48060e===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2962FF',
+        'on-primary': '#FFFFFF',
+        'accent': '#257DE0',
+        'positive': '#18A089',
+        'on-positive': '#0D1117',
+        'positive-container': '#112B28',
+        'negative': '#F34D5A',
+        'on-negative': '#131722',
+        'negative-container': '#2F1920',
+        'warning': '#F59E0B',
+        'warning-container': '#2B2415',
+        'btc-orange': '#F47230',
+        'gold-blue': '#257DE0',
+        'sp500-teal': '#00B894',
+        'border-subtle': '#2A2E39',
+        'border-strong': '#363A45',
+        'text-primary': '#D1D4DC',
+        'text-muted': '#8A8D98',
+        'dark-surface': '#131722',
+        'dark-on-surface': '#D1D4DC',
+        'dark-surface-container': '#1E222D',
+        'dark-on-surface-container': '#D1D4DC',
+        'dark-surface-elevated': '#252A36',
+        'dark-on-surface-elevated': '#D1D4DC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col bg-dark-surface text-text-primary">
+
+    <!-- 1. Top Navigation Bar (48px) — Shell Parity -->
+    <header class="h-12 min-h-12 bg-dark-surface-container border-b border-border-subtle px-md flex items-center justify-between gap-sm shrink-0">
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-xs shrink-0">
+          <div class="w-6 h-6 rounded-sm bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">candlestick_chart</span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary whitespace-nowrap">Northbridge</span>
+        </div>
+
+        <div class="h-4 w-px bg-border-subtle"></div>
+
+        <div class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-btc-orange shrink-0"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">BTC / GLD / SP500TR</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted hidden 2xl:inline">— Northbridge Capstone</span>
+        </div>
+      </div>
+
+      <!-- Center: Tab Navigation -->
+      <nav aria-label="Research Checks" class="flex items-center min-w-0 overflow-x-auto">
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Terminal Modules" class="flex items-center gap-xs">
+            <button role="tab" id="nav-overview" aria-selected="false" data-tab="overview" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+            </button>
+            <button role="tab" id="nav-check1" aria-selected="false" data-tab="check1" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 1: Normal Days</span>
+            </button>
+            <button role="tab" id="nav-check2" aria-selected="false" data-tab="check2" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 2: Crash Days</span>
+            </button>
+            <button role="tab" id="nav-check3" aria-selected="true" data-tab="check3" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 3: Timing</span>
+            </button>
+            <button role="tab" id="nav-check4" aria-selected="false" data-tab="check4" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Check 4: Portfolio</span>
+            </button>
+            <button role="tab" id="nav-crises" aria-selected="false" data-tab="crises" class="nav-tab whitespace-nowrap px-sm py-xs rounded-sm text-text-muted hover:text-text-primary hover:bg-dark-surface border border-transparent transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">21 Crises</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right: Date Split Pill + Primary Action Button -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="hidden xl:inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle tabular-nums whitespace-nowrap">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Train: 2018–22</span>
+          <span class="text-border-strong">|</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Test: 2023–Oct 26</span>
+          <span class="text-border-strong">|</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-positive">Live: Nov 26</span>
+        </div>
+
+        <button id="vote-action-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-xs px-sm py-xs bg-primary text-on-primary rounded-sm border border-primary hover:opacity-90 transition-opacity duration-state-change cursor-pointer tabular-nums whitespace-nowrap">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">how_to_vote</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Vote: 29 Jan 2027</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: ARIMAX Chart Area (~70%) + Right Diagnostics Sidebar (~30%) -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 border-b border-border-subtle">
+
+      <!-- 2. Main Chart Area (~70%) -->
+      <section aria-label="ARIMAX Timing Diagnostics" class="lg:col-span-8 xl:col-span-9 flex flex-col border-r border-border-subtle bg-dark-surface">
+
+        <!-- Chart Header Toolbar -->
+        <div class="px-md py-sm bg-dark-surface-container border-b border-border-subtle flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-md flex-wrap">
+            <div class="flex items-center gap-xs">
+              <h1 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Check 3: Timing — ARIMAX(1,1,1) Exogenous Model Diagnostics</h1>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive">PASS</span>
+            </div>
+
+            <!-- Model Specification Toggles -->
+            <div class="inline-flex items-center bg-dark-surface rounded-sm border border-border-subtle p-xs gap-xs tabular-nums" role="group" aria-label="Model Specification">
+              <button type="button" data-model="arimax" aria-pressed="true" class="model-btn px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">ARIMAX(1,1,1) + Exog</span>
+              </button>
+              <button type="button" data-model="arima" aria-pressed="false" class="model-btn px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">ARIMA(1,1,1) Baseline</span>
+              </button>
+              <button type="button" data-model="static" aria-pressed="false" class="model-btn px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Static 4% Hold</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Series Legend Chips -->
+          <div class="flex items-center gap-xs">
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle text-text-primary">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">ARIMAX Signal</span>
+            </span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-dark-surface border border-border-subtle text-text-primary">
+              <span class="w-2.5 h-2.5 rounded-full bg-btc-orange"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Static 4% BTC</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Top Chart Panel: Out-of-Sample Cumulative Strategy Value -->
+        <div class="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-sm mb-sm">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Out-of-Sample Cumulative Endowment Sleeve (Test: Jan 2023 – Oct 2026 | Live: Nov 2026)</span>
+              <div class="flex flex-wrap items-center gap-md tabular-nums">
+                <div class="inline-flex items-center gap-xs">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Active Model:</span>
+                  <span id="model-oos-stat" data-design-text-token="label-sm" class="font-label text-label-sm text-positive">OOS Return +48.6% | Sharpe 1.14</span>
+                </div>
+                <div class="inline-flex items-center gap-xs">
+                  <span class="w-2 h-2 rounded-full bg-btc-orange"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Static 4% Benchmark:</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">+39.2% | Sharpe 0.96</span>
+                </div>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted tabular-nums">95% CI Band Shaded</span>
+          </div>
+
+          <div class="relative flex-1 w-full min-h-60 select-none">
+            <svg id="arimax-svg" viewBox="0 0 900 265" preserveAspectRatio="none" class="w-full h-60 block overflow-visible">
+              <!-- Gridlines -->
+              <g stroke="#2A2E39" stroke-width="1">
+                <line x1="0" y1="30" x2="845" y2="30"></line>
+                <line x1="0" y1="80" x2="845" y2="80"></line>
+                <line x1="0" y1="130" x2="845" y2="130"></line>
+                <line x1="0" y1="180" x2="845" y2="180"></line>
+                <line x1="0" y1="230" x2="845" y2="230"></line>
+              </g>
+
+              <!-- De-risking Regime Windows (ARIMAX scales BTC from 4% -> 1%) -->
+              <g opacity="0.12">
+                <rect x="190" y="15" width="48" height="225" fill="#2962FF"></rect>
+                <rect x="430" y="15" width="42" height="225" fill="#2962FF"></rect>
+                <rect x="640" y="15" width="38" height="225" fill="#2962FF"></rect>
+              </g>
+
+              <!-- Live Nov 2026 Vertical Divider -->
+              <line x1="785" y1="15" x2="785" y2="240" stroke="#18A089" stroke-width="1" stroke-dasharray="3 3"></line>
+
+              <!-- 95% Confidence Band -->
+              <polygon points="0,215 140,185 280,152 420,118 560,82 700,52 845,28 845,92 700,108 560,132 420,162 280,188 140,210 0,215" fill="#2962FF" opacity="0.14"></polygon>
+
+              <!-- Static 4% Hold Line -->
+              <path id="path-static-hold" d="M0,215 L140,196 L280,174 L420,158 L560,132 L700,108 L785,96 L845,88" fill="none" stroke="#F47230" stroke-width="2" stroke-linejoin="round"></path>
+
+              <!-- Active Model Line (ARIMAX) -->
+              <path id="path-active-model" d="M0,215 L140,190 L280,160 L420,126 L560,94 L700,66 L785,54 L845,44" fill="none" stroke="#2962FF" stroke-width="2.4" stroke-linejoin="round"></path>
+
+              <!-- Y-Axis Labels -->
+              <g fill="#8A8D98" font-family="Inter, sans-serif" font-size="11" text-anchor="start">
+                <text x="852" y="34">+60%</text>
+                <text x="852" y="84">+40%</text>
+                <text x="852" y="134">+25%</text>
+                <text x="852" y="184">+10%</text>
+                <text x="852" y="234">0%</text>
+              </g>
+
+              <!-- X-Axis Labels -->
+              <g fill="#8A8D98" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">
+                <text x="40" y="258">Jan 23</text>
+                <text x="190" y="258">Oct 23</text>
+                <text x="340" y="258">Jun 24</text>
+                <text x="490" y="258">Feb 25</text>
+                <text x="640" y="258">Oct 25</text>
+                <text x="785" y="258">Nov 26</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Bottom Chart Panel: Standardized Residuals & White-Noise Check -->
+        <div class="bg-dark-surface p-md flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-sm mb-xs">
+            <div class="flex items-center gap-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Standardized Model Residuals (OOS White-Noise Check)</span>
+              <div class="flex items-center gap-md tabular-nums">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Ljung-Box Q(12): <span class="text-positive">12.4 (p = 0.41)</span></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">DW Stat: <span class="text-text-primary">1.98</span></span>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">±2σ Bands</span>
+          </div>
+
+          <div class="w-full">
+            <svg id="residuals-svg" viewBox="0 0 900 130" preserveAspectRatio="none" class="w-full h-32 block overflow-visible">
+              <line x1="0" y1="22" x2="845" y2="22" stroke="#2A2E39" stroke-width="1" stroke-dasharray="3 3"></line>
+              <line x1="0" y1="65" x2="845" y2="65" stroke="#8A8D98" stroke-width="1" stroke-dasharray="4 4"></line>
+              <line x1="0" y1="108" x2="845" y2="108" stroke="#2A2E39" stroke-width="1" stroke-dasharray="3 3"></line>
+
+              <g id="residuals-bars"></g>
+
+              <g fill="#8A8D98" font-family="Inter, sans-serif" font-size="11" text-anchor="start">
+                <text x="852" y="26">+2.0σ</text>
+                <text x="852" y="69">0.00</text>
+                <text x="852" y="112">-2.0σ</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Right Sidebar (~30%) -->
+      <aside aria-label="Check 3 Model Diagnostics" class="lg:col-span-4 xl:col-span-3 bg-dark-surface-container flex flex-col divide-y divide-border-subtle">
+
+        <!-- Section 1: Check 3 Hypothesis & Verdict -->
+        <div class="p-md">
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface border border-border-subtle rounded-md p-md">
+            <header class="flex items-center justify-between mb-xs">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Check 3 Hypothesis</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive">PASS</span>
+            </header>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary mb-xs">OOS Timing Alpha Confirmed</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+              Lagged VIX, DXY, and Nasdaq-100 exogenous predictors improve out-of-sample Sharpe by +0.18 (Diebold-Mariano p = 0.024) by trimming BTC during liquidity tightening.
+            </p>
+          </article>
+        </div>
+
+        <!-- Section 2: ARIMAX(1,1,1) Parameter Estimates Table -->
+        <div class="p-md">
+          <div class="flex items-center justify-between mb-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">ARIMAX(1,1,1) Coefficients</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">MLE Fit</span>
+          </div>
+          <div data-component-id="table-compact" data-component-type="table" data-component-variant="compact" class="border border-border-subtle rounded-sm overflow-hidden bg-dark-surface">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle bg-dark-surface-container">
+                  <th scope="col" class="px-sm py-xs text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">Term</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">Coef</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">t-Stat</span></th>
+                  <th scope="col" class="px-sm py-xs text-right text-text-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm">p-Val</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle tabular-nums">
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">AR(1) φ₁</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-positive">+0.142</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">2.38</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">0.018</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">MA(1) θ₁</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-negative">-0.218</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">-2.91</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">0.004</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">ΔVIX(t-1)</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-negative">-0.031</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">-3.34</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">0.001</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">ΔDXY(t-1)</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-negative">-0.024</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">-2.52</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">0.012</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                  <td class="px-sm py-xs"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">ΔNDX(t-1)</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-positive">+0.048</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">3.86</span></td>
+                  <td class="px-sm py-xs text-right"><span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">&lt;0.001</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Fit & Residual Diagnostics -->
+        <div class="p-md flex-1">
+          <div class="flex items-center justify-between mb-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Model Fit &amp; Validation</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Diagnostics</span>
+          </div>
+          <div class="space-y-sm tabular-nums">
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">AIC / BIC</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">-4,182.4 / -4,148.1</span>
+            </div>
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Diebold-Mariano Test</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-positive">+2.26 (p = 0.024)</span>
+            </div>
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Ljung-Box Q(12)</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-positive">12.4 (p = 0.41)</span>
+            </div>
+            <div class="bg-dark-surface border border-border-subtle rounded-sm p-sm flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">OOS Hit Rate</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">56.4%</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 4. Bottom Strip: OOS Strategy Comparison -->
+    <section aria-label="Out-of-Sample Strategy Comparison" class="bg-dark-surface-container px-md py-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm mb-sm">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Out-of-Sample Timing Comparison (Test: 2023–Oct 2026 &amp; Live: Nov 2026)</h2>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Dynamic Sleeve Sizing: 1%–6% BTC</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface border border-primary rounded-md p-md">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">ARIMAX(1,1,1) + Exog</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-xs rounded-sm bg-positive-container text-positive">BEST OOS</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">OOS Sharpe</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-positive">1.14</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Max DD</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-negative">-6.2%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Hit Rate</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-text-primary">56.4%</div>
+            </div>
+          </div>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface border border-border-subtle rounded-md p-md">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">ARIMA(1,1,1) Baseline</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">NO EXOG</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">OOS Sharpe</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-text-primary">0.98</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Max DD</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-negative">-7.9%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Hit Rate</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-text-primary">51.8%</div>
+            </div>
+          </div>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface border border-border-subtle rounded-md p-md">
+          <header class="flex items-center justify-between mb-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Static 4% BTC Hold</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">BENCHMARK</span>
+          </header>
+          <div class="grid grid-cols-3 gap-sm pt-sm border-t border-border-subtle tabular-nums">
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">OOS Sharpe</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-text-primary">0.96</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Max DD</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-negative">-8.4%</div>
+            </div>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Hit Rate</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-text-primary">50.0%</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      // Render white-noise residual bars
+      const resGroup = document.getElementById('residuals-bars');
+      for (let i = 0; i < 64; i++) {
+        const val = Math.sin(i * 7.31) * Math.cos(i * 2.17) * 1.45;
+        const h = Math.abs(val) * 26;
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', (6 + i * 13).toFixed(1));
+        rect.setAttribute('y', val >= 0 ? (65 - h).toFixed(1) : '65');
+        rect.setAttribute('width', '7');
+        rect.setAttribute('height', Math.max(2, h).toFixed(1));
+        rect.setAttribute('rx', '1');
+        rect.setAttribute('fill', val >= 0 ? '#18A089' : '#F34D5A');
+        rect.setAttribute('opacity', '0.85');
+        resGroup.appendChild(rect);
+      }
+
+      // Model switcher
+      const modelPaths = {
+        arimax: {
+          d: 'M0,215 L140,190 L280,160 L420,126 L560,94 L700,66 L785,54 L845,44',
+          stat: 'OOS Return +48.6% | Sharpe 1.14'
+        },
+        arima: {
+          d: 'M0,215 L140,194 L280,170 L420,150 L560,124 L700,98 L785,86 L845,78',
+          stat: 'OOS Return +41.0% | Sharpe 0.98'
+        },
+        static: {
+          d: 'M0,215 L140,196 L280,174 L420,158 L560,132 L700,108 L785,96 L845,88',
+          stat: 'OOS Return +39.2% | Sharpe 0.96'
+        }
+      };
+
+      document.querySelectorAll('.model-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.model-btn').forEach(b => {
+            b.setAttribute('aria-pressed', 'false');
+            b.className = 'model-btn px-sm py-xs rounded-sm text-text-muted hover:text-text-primary transition-colors duration-state-change cursor-pointer';
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'model-btn px-sm py-xs rounded-sm bg-dark-surface-elevated text-text-primary border border-border-strong transition-colors duration-state-change cursor-pointer';
+          const m = btn.getAttribute('data-model');
+          document.getElementById('path-active-model').setAttribute('d', modelPaths[m].d);
+          document.getElementById('model-oos-stat').textContent = modelPaths[m].stat;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
