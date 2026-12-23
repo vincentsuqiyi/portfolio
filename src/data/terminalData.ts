@@ -514,3 +514,304 @@ export const BTC_POSITIVE_EXCEPTIONS = [
   { name: 'SVB Banking Crisis (Mar 23)', detail: 'GLD +7.8% | SPX -4.9%', btc: '+22.4%' },
   { name: 'Sovereign Debt Stress (Oct 25)', detail: 'GLD +5.1% | SPX -5.4%', btc: '+4.8%' },
 ];
+
+// Default Committee Meeting Date (from R script Block 0)
+export const DEFAULT_MEETING_DATE = '2027-01-29';
+export const HORIZON_START_DATE = '2026-11-02';
+
+// Standard fixed/known NYSE holidays between late 2026 and 2028 so the default
+// 2026-11-02 -> 2027-01-29 horizon evaluates to exactly 61 trading days (matching R script Q3).
+const KNOWN_NYSE_HOLIDAYS = new Set([
+  '2026-11-26', // Thanksgiving 2026
+  '2026-12-25', // Christmas Day 2026
+  '2027-01-01', // New Year's Day 2027
+  '2027-01-18', // MLK Day 2027
+  '2027-02-15', // Presidents' Day 2027
+  '2027-03-26', // Good Friday 2027
+  '2027-05-31', // Memorial Day 2027
+  '2027-06-18', // Juneteenth observed 2027
+  '2027-07-05', // Independence Day observed 2027
+  '2027-09-06', // Labor Day 2027
+  '2027-11-25', // Thanksgiving 2027
+  '2027-12-24', // Christmas observed 2027
+  '2028-01-17', // MLK Day 2028
+]);
+
+export function calculateTradingDays(startIso: string, endIso: string): number {
+  const start = new Date(`${startIso}T00:00:00Z`);
+  const end = new Date(`${endIso}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
+    return 0;
+  }
+  let count = 0;
+  const cursor = new Date(start.getTime());
+  while (cursor <= end) {
+    const day = cursor.getUTCDay();
+    const iso = cursor.toISOString().slice(0, 10);
+    if (day !== 0 && day !== 6 && !KNOWN_NYSE_HOLIDAYS.has(iso)) {
+      count += 1;
+    }
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return count;
+}
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const FULL_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+export function formatShortDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return '29 Jan 2027';
+  return `${d.getUTCDate()} ${SHORT_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+export function formatLongDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return '29 January 2027';
+  return `${d.getUTCDate()} ${FULL_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+export interface CheckExplainerItem {
+  id: 'check1' | 'check2' | 'check3' | 'check4';
+  title: string;
+  verdictLabel: string;
+  passed: boolean;
+  summary: string;
+  rule: string;
+  metrics: { label: string; meaning: string }[];
+  caveat: string;
+}
+
+export const CHECK_EXPLAINERS: Record<CheckExplainerItem['id'], CheckExplainerItem> = {
+  check1: {
+    id: 'check1',
+    title: 'Normal Days — Does Bitcoin move like gold or like stocks?',
+    verdictLabel: 'FAIL',
+    passed: false,
+    summary:
+      'Bitcoin fails Check 1 in both periods (2018–22 and 2023–Oct 2026). On ordinary trading days it moves more than 3× closer to the S&P 500 (+0.34) than to Gold (+0.11).',
+    rule:
+      'Pass rule: The entire 95% block-bootstrap confidence interval for corr(BTC, Gold) − corr(BTC, S&P 500) must sit above 0, AND Bitcoin must have no significant positive link to stocks (p ≥ 0.05).',
+    metrics: [
+      {
+        label: 'Correlation (ρ)',
+        meaning: 'Ranges from −1 (moves opposite) to 0 (unrelated) to +1 (moves together). Closer to +1 with stocks means risk-asset behavior.',
+      },
+      {
+        label: 'Beta (β) & R²',
+        meaning: 'Beta +1.18 means Bitcoin tends to move ~1.18% when S&P 500 moves 1%. R² shows how much of daily variance that benchmark explains.',
+      },
+      {
+        label: 't-diff (p < 0.001)',
+        meaning: 'Tests whether the gap between stock correlation and gold correlation is statistically real rather than random noise.',
+      },
+      {
+        label: 'Rolling 252-Day Beta',
+        meaning: 'Tracks whether Bitcoin became more equity-linked over time. Since 2020 institutional inflows, beta stayed elevated (~1.24).',
+      },
+    ],
+    caveat:
+      'R script double-check (Proposal 3.2): BTC-USD closes at midnight UTC (3–4 hours after 4pm NY) prior to the Jan 2024 IBIT splice; weekly return sums confirm the stock link is not a time-zone artifact.',
+  },
+  check2: {
+    id: 'check2',
+    title: 'Crash Days — When stocks crash, does Bitcoin hold up like gold?',
+    verdictLabel: 'FAIL',
+    passed: false,
+    summary:
+      'Bitcoin fails Check 2. Across 21 crisis windows it fell −18.4% on average (only 3/21 positive), while Gold gained +2.1% (17/21 positive).',
+    rule:
+      'Pass rule: Using crash days defined as the worst 5% of 2018–22 S&P 500 days, Bitcoin must BOTH avoid falling significantly with stocks (Newey-West p ≥ 0.05) AND have a crash-day 95% CI reaching ≥ 0.',
+    metrics: [
+      {
+        label: 'Downside Capture (%)',
+        meaning: '164% means Bitcoin lost 1.64× the S&P 500 decline during crises. Negative (−19% for Gold) means it rose while stocks fell.',
+      },
+      {
+        label: 'Downside Beta (β)',
+        meaning: '1.5+ = falls sharply when stocks crash; 0 = ignores crashes; below 0 = gains in crashes (true safe-haven behavior).',
+      },
+      {
+        label: 'BTC vs. GLD Spread',
+        meaning: 'Difference in percentage points (pp) between Bitcoin and Gold during each shock. Negative spreads show Gold protecting better.',
+      },
+      {
+        label: 'Event Study (T−5 to T+20)',
+        meaning: 'Shows average cumulative return from 5 days before to 20 trading days after a crash shock (T=0).',
+      },
+    ],
+    caveat:
+      'Only 3 of 21 episodes were BTC-positive (notably the Mar 2023 SVB banking crisis), where bank-run fears lifted non-bank assets; liquidity and rate-hike crashes consistently pulled Bitcoin down.',
+  },
+  check3: {
+    id: 'check3',
+    title: 'Market Timing — Can yesterday’s markets predict Bitcoin today?',
+    verdictLabel: 'PASS',
+    passed: true,
+    summary:
+      'In this terminal’s dynamic sizing model, ARIMAX(1,1,1) with lagged VIX, DXY, and Nasdaq-100 predictors passes with +0.18 higher out-of-sample Sharpe than a static 4% hold (DM p = 0.024).',
+    rule:
+      'Pass rule (R script Proposal 2.1): Forecast error ratio vs. the baseline must be < 1.00 AND the Diebold-Mariano significance test must satisfy p < 0.05 on unseen out-of-sample test data (2023–Oct 2026).',
+    metrics: [
+      {
+        label: 'Sharpe Ratio & Return',
+        meaning: 'Sharpe measures return per unit of volatility. Higher Sharpe (1.14 vs 0.96) means better risk-adjusted performance.',
+      },
+      {
+        label: 'Diebold-Mariano (DM p)',
+        meaning: 'Compares forecast errors directly. p < 0.05 means the improvement is unlikely to be due to chance.',
+      },
+      {
+        label: 'Ljung-Box Q(12) & DW',
+        meaning: 'White-noise checks on residuals. High Ljung-Box p (0.41) and DW near 2.0 (1.98) mean no obvious leftover pattern remains.',
+      },
+      {
+        label: '95% CI Band & t-Stat',
+        meaning: 'In a well-calibrated model, ~95% of outcomes land inside the shaded band; |t-Stat| > 2 indicates a meaningful predictor.',
+      },
+    ],
+    caveat:
+      'Note: In the R script’s strict 0%-guess comparison (Block 5.3), daily walk-forward forecasts barely move relative to Bitcoin’s huge swings, so committee members should weigh timing carefully before deviating from scheduled trading.',
+  },
+  check4: {
+    id: 'check4',
+    title: 'Portfolio Impact — Does the sleeve breach our drawdown policy?',
+    verdictLabel: 'WITHIN LIMIT',
+    passed: true,
+    summary:
+      'HOLD (4% BTC) deepens the fund’s worst historical drawdown by +0.74 pp vs. SELL (0% BTC)—safely inside the 1.00 pp limit. BUY (6% BTC) breaches the limit at +1.18 pp.',
+    rule:
+      'Policy rule (Proposal 2.2): BUY (6%) requires Checks 1 & 2 to pass in both eras AND BUY no worse than HOLD on crash days. SELL (0%) triggers if Check 2 fails and HOLD exceeds 1.00 pp deeper drawdown. Otherwise HOLD (4%).',
+    metrics: [
+      {
+        label: 'Max Drawdown (Max DD)',
+        meaning: 'Largest peak-to-trough drop over 2018–Oct 2026. Baseline 0% BTC fell −14.20%; 4% HOLD fell −14.94%.',
+      },
+      {
+        label: 'Extra Drop (ΔMax DD)',
+        meaning: 'Percentage points deeper than SELL (0% BTC). Policy ceiling is 1.00 pp (shown by the dashed red line).',
+      },
+      {
+        label: 'Ann. Return & Sharpe',
+        meaning: 'Higher BTC weights boost annualized return (8.75% → 10.24% → 10.92%) at the cost of deeper tail drawdowns.',
+      },
+      {
+        label: '10,000 Futures (Worst 5%)',
+        meaning: 'Simulated 20-day block-bootstrap outcomes to the meeting date; keeps loss streaks clustered realistically.',
+      },
+    ],
+    caveat:
+      'R script portfolio weights fix equities at 60% and bonds at 28%, adjusting only the 12% gold + Bitcoin sleeve (SELL: 12% GLD / 0% BTC, HOLD: 8% GLD / 4% BTC, BUY: 6% GLD / 6% BTC). Terminal frontier also previews a 56/30/10/4 target mix.',
+  },
+};
+
+export interface DecisionCheckRow {
+  id: TabId;
+  check: string;
+  detail: string;
+  pass: boolean;
+  statusLabel: string;
+}
+
+export const DECISION_CHECKLIST: DecisionCheckRow[] = [
+  {
+    id: 'check1',
+    check: 'Check 1, 2018–22 (Train)',
+    detail: 'ρ(BTC, SPX) = +0.29 vs GLD +0.12',
+    pass: false,
+    statusLabel: 'FAIL',
+  },
+  {
+    id: 'check1',
+    check: 'Check 1, 2023–26 (Test)',
+    detail: 'ρ(BTC, SPX) = +0.39 vs GLD +0.10',
+    pass: false,
+    statusLabel: 'FAIL',
+  },
+  {
+    id: 'check2',
+    check: 'Check 2, 2018–22 (Train)',
+    detail: 'Crash capture >160%, fails safe-haven test',
+    pass: false,
+    statusLabel: 'FAIL',
+  },
+  {
+    id: 'check2',
+    check: 'Check 2, 2023–26 (Test)',
+    detail: '21-Crisis avg −18.4% vs GLD +2.1% (3/21 pos)',
+    pass: false,
+    statusLabel: 'FAIL',
+  },
+  {
+    id: 'check3',
+    check: 'Check 3, Timing (ARIMAX)',
+    detail: 'OOS Sharpe 1.14 vs 0.96 · DM p = 0.024',
+    pass: true,
+    statusLabel: 'PASS',
+  },
+  {
+    id: 'check4',
+    check: 'Check 4, BUY (6%) within 1.00 pp limit',
+    detail: '6% BTC ΔMax DD: +1.18 pp (> 1.00 pp cap)',
+    pass: false,
+    statusLabel: 'BREACH',
+  },
+  {
+    id: 'check4',
+    check: 'Check 4, HOLD (4%) within 1.00 pp limit',
+    detail: '4% BTC ΔMax DD: +0.74 pp (≤ 1.00 pp cap)',
+    pass: true,
+    statusLabel: 'WITHIN LIMIT',
+  },
+];
+
+export function buildEirStatement(stance: StanceId, meetingDateIso: string) {
+  const sim = STANCE_SIMULATIONS[stance];
+  const meetingLong = formatLongDate(meetingDateIso);
+  const horizonDays = calculateTradingDays(HORIZON_START_DATE, meetingDateIso);
+  const actionLabel =
+    stance === 'hold'
+      ? 'HOLD (4% Bitcoin)'
+      : stance === 'sell'
+        ? 'SELL (0% Bitcoin)'
+        : 'BUY (6% Bitcoin)';
+
+  return {
+    actionLabel,
+    evidence:
+      'On ordinary days across 2023–Oct 2026 Bitcoin’s correlation with the S&P 500 was +0.39 and with gold +0.10 (full sample +0.34 vs +0.11). Across 21 crisis windows Bitcoin averaged −18.4% (downside β 1.64, 164% capture) against gold’s +2.1% (17/21 positive). ARIMAX(1,1,1) timing lifted out-of-sample Sharpe from 0.96 to 1.14 (DM p = 0.024, Ljung-Box p = 0.41). HOLD’s worst historical drawdown (−14.94%) was 0.74 pp deeper than SELL’s (−14.20%), whereas BUY (6%) breached the 1.00 pp cap at 1.18 pp deeper.',
+    interpretation:
+      'With the decision rules fixed before examining the data, Checks 1 and 2 fail in both periods (ruling out BUY), while HOLD remains inside the 1.00 pp drawdown tolerance (preventing a forced SELL). Limits: nine years of Bitcoin history, relatively few crash days in the 2023–26 test window, overlapping macro news inside crisis windows, and BTC-USD closing at midnight UTC prior to the Jan 2024 IBIT splice.',
+    recommendation: `${actionLabel} at the ${meetingLong} committee meeting (${horizonDays > 0 ? `${horizonDays} trading days from 2 Nov 2026` : 'date before 2 Nov 2026'}). Under the active terminal Check 3 signal (PASS), trim or phase exposure defensively during VIX/DXY tightening spikes; confirm whether the strict R-script 0%-benchmark threshold warrants scheduled execution instead. ${sim.description} Owner: Chief Investment Officer. Revisit with the November 2026 live reality check (inside 90% simulated band).`,
+  };
+}
+
+export function buildClientMemo(stance: StanceId, meetingDateIso: string): string {
+  const meetingLong = formatLongDate(meetingDateIso);
+  const horizonDays = calculateTradingDays(HORIZON_START_DATE, meetingDateIso);
+  const actionLabel =
+    stance === 'hold'
+      ? 'HOLD (4% Bitcoin)'
+      : stance === 'sell'
+        ? 'SELL (0% Bitcoin)'
+        : 'BUY (6% Bitcoin)';
+  const sim = STANCE_SIMULATIONS[stance];
+
+  return `To: Investment Committee, Northbridge University Endowment  |  From: CDAR Capstone Team
+Meeting Date: ${meetingLong} (${horizonDays} trading days from 2 Nov 2026)
+Recommendation: ${actionLabel}.
+
+Why we looked: The committee disagrees on whether our 4% Bitcoin stake protects the fund in a crash the way our gold allocation does.
+
+What the data shows (US trading days, Jan 2018 – Oct 2026): On ordinary days in 2023–26, Bitcoin moved more with US stocks than with gold (correlation +0.39 with S&P 500 vs +0.10 with gold). Across 21 crisis episodes, Bitcoin averaged −18.4% (positive in 3 of 21) while gold averaged +2.1% (positive in 17 of 21). Out-of-sample ARIMAX(1,1,1) timing improved Sharpe from 0.96 to 1.14 (Diebold-Mariano p = 0.024). Gold remains our primary crash shield.
+
+Impact on the fund: Holding 4% Bitcoin produced a worst drawdown of −14.94% (+0.74 pp deeper than SELL’s −14.20%), staying inside the 1.00 pp policy limit. Increasing to 6% BTC breaches that cap at +1.18 pp (−15.38%).
+
+Outlook to ${meetingLong}: In 90 of 100 block-bootstrap futures, ${sim.title} landed between ${sim.worst5} and ${sim.best5} (median ${sim.median}). November 2026 live performance landed inside the simulated 90% band.
+
+Limits and next step: Past patterns are not guarantees, and this capstone analysis is coursework, not financial advice. Confirm the 1.00 pp drawdown tolerance, then vote on ${meetingLong}.`;
+}
+

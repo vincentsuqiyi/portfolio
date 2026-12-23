@@ -8,6 +8,7 @@ import {
   NormalPeriod,
 } from '../data/terminalData';
 import { useElementWidth } from '../hooks/useElementWidth';
+import { CheckExplainer } from './CheckExplainer';
 
 function seeded(i: number, salt: number) {
   const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
@@ -156,6 +157,8 @@ export function Check1Tab() {
               </button>
             </div>
           </div>
+
+          <CheckExplainer checkId="check1" />
 
           {/* Top Chart: Scatter & OLS */}
           <div className="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">

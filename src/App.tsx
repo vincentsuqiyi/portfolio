@@ -12,13 +12,14 @@ import { CrisesTab } from './components/CrisesTab';
 import { OverviewTab } from './components/OverviewTab';
 import { TopNav } from './components/TopNav';
 import { VoteModal } from './components/VoteModal';
-import { StanceId, TabId } from './data/terminalData';
+import { DEFAULT_MEETING_DATE, StanceId, TabId } from './data/terminalData';
 
 const VOTE_STORAGE_KEY = 'northbridge_committee_vote_v1';
 
 interface SavedVote {
-  stance: StanceId;
+  stance: StanceId | null;
   note: string;
+  meetingDate: string;
 }
 
 function loadSavedVote(): SavedVote | null {
@@ -26,12 +27,26 @@ function loadSavedVote(): SavedVote | null {
     const raw = window.localStorage.getItem(VOTE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedVote>;
-    if (parsed.stance === 'sell' || parsed.stance === 'hold' || parsed.stance === 'buy') {
-      return { stance: parsed.stance, note: typeof parsed.note === 'string' ? parsed.note : '' };
-    }
-    return null;
+    const stance =
+      parsed.stance === 'sell' || parsed.stance === 'hold' || parsed.stance === 'buy'
+        ? parsed.stance
+        : null;
+    const note = typeof parsed.note === 'string' ? parsed.note : '';
+    const meetingDate =
+      typeof parsed.meetingDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.meetingDate)
+        ? parsed.meetingDate
+        : DEFAULT_MEETING_DATE;
+    return { stance, note, meetingDate };
   } catch {
     return null;
+  }
+}
+
+function persistVoteState(data: SavedVote) {
+  try {
+    window.localStorage.setItem(VOTE_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore storage quota errors
   }
 }
 
@@ -40,27 +55,35 @@ export default function App() {
   const [selectedStance, setSelectedStance] = useState<StanceId>(() => loadSavedVote()?.stance ?? 'hold');
   const [votedStance, setVotedStance] = useState<StanceId | null>(() => loadSavedVote()?.stance ?? null);
   const [voteNote, setVoteNote] = useState<string>(() => loadSavedVote()?.note ?? '');
+  const [meetingDate, setMeetingDate] = useState<string>(
+    () => loadSavedVote()?.meetingDate ?? DEFAULT_MEETING_DATE
+  );
   const [voteModalOpen, setVoteModalOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeTab]);
 
-  const handleSubmitVote = (stance: StanceId, note: string) => {
+  const handleChangeMeetingDate = (nextDate: string) => {
+    const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(nextDate) ? nextDate : DEFAULT_MEETING_DATE;
+    setMeetingDate(safeDate);
+    persistVoteState({ stance: votedStance, note: voteNote, meetingDate: safeDate });
+  };
+
+  const handleSubmitVote = (stance: StanceId, note: string, nextDate: string) => {
+    const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(nextDate) ? nextDate : DEFAULT_MEETING_DATE;
     setVotedStance(stance);
     setSelectedStance(stance);
     setVoteNote(note);
-    try {
-      window.localStorage.setItem(VOTE_STORAGE_KEY, JSON.stringify({ stance, note }));
-    } catch {
-      // ignore storage quota errors
-    }
+    setMeetingDate(safeDate);
+    persistVoteState({ stance, note, meetingDate: safeDate });
   };
 
   const handleClearVote = () => {
     setVotedStance(null);
     setVoteNote('');
     setSelectedStance('hold');
+    setMeetingDate(DEFAULT_MEETING_DATE);
     try {
       window.localStorage.removeItem(VOTE_STORAGE_KEY);
     } catch {
@@ -74,6 +97,7 @@ export default function App() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         votedStance={votedStance}
+        meetingDate={meetingDate}
         onOpenVote={() => setVoteModalOpen(true)}
       />
 
@@ -82,6 +106,7 @@ export default function App() {
           selectedStance={selectedStance}
           onSelectStance={setSelectedStance}
           onNavigateTab={setActiveTab}
+          meetingDate={meetingDate}
         />
       )}
       {activeTab === 'check1' && <Check1Tab />}
@@ -95,6 +120,9 @@ export default function App() {
         onClose={() => setVoteModalOpen(false)}
         currentStance={selectedStance}
         votedStance={votedStance}
+        meetingDate={meetingDate}
+        onChangeMeetingDate={handleChangeMeetingDate}
+        onNavigateTab={setActiveTab}
         onSubmitVote={handleSubmitVote}
         onClearVote={handleClearVote}
         savedNote={voteNote}

@@ -6,6 +6,7 @@ import {
   ModelSpec,
 } from '../data/terminalData';
 import { useElementWidth } from '../hooks/useElementWidth';
+import { CheckExplainer } from './CheckExplainer';
 
 const MODEL_KEYS: ModelSpec[] = ['arimax', 'arima', 'static'];
 
@@ -140,6 +141,8 @@ export function Check3Tab() {
               </span>
             </div>
           </div>
+
+          <CheckExplainer checkId="check3" />
 
           {/* Top Chart: OOS Cumulative Value */}
           <div className="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">

@@ -5,6 +5,7 @@ import {
   SleeveWeight,
 } from '../data/terminalData';
 import { useElementWidth } from '../hooks/useElementWidth';
+import { CheckExplainer } from './CheckExplainer';
 
 const FRONTIER_NODES: { key: SleeveWeight | '10'; x: number; y: number; label: string; breach: boolean }[] = [
   { key: '0', x: 90, y: 205, label: '0%', breach: false },
@@ -95,6 +96,8 @@ export function Check4Tab() {
               <span className="font-label text-label-sm text-text-muted">Policy Limit: ΔDD ≤ 1.00 pp</span>
             </div>
           </div>
+
+          <CheckExplainer checkId="check4" />
 
           {/* Top Chart: Allocation Frontier */}
           <div className="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">

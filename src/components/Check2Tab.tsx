@@ -8,6 +8,7 @@ import {
   StressMode,
 } from '../data/terminalData';
 import { useElementWidth } from '../hooks/useElementWidth';
+import { CheckExplainer } from './CheckExplainer';
 
 const STRESS_TABS: { id: StressMode; label: string }[] = [
   { id: 'crises', label: 'All 21 Crises' },
@@ -132,6 +133,8 @@ export function Check2Tab() {
               ))}
             </div>
           </div>
+
+          <CheckExplainer checkId="check2" />
 
           {/* Top Chart: Grouped Bar Chart */}
           <div className="relative flex-1 min-h-72 border-b border-border-subtle bg-dark-surface p-md flex flex-col">

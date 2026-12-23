@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import {
+  calculateTradingDays,
+  formatShortDate,
   FOUR_CHECK_MATRIX,
+  HORIZON_START_DATE,
   OVERVIEW_DATA,
   STANCE_SIMULATIONS,
   StanceId,
@@ -13,6 +16,7 @@ interface OverviewTabProps {
   selectedStance: StanceId;
   onSelectStance: (stance: StanceId) => void;
   onNavigateTab: (tab: TabId) => void;
+  meetingDate: string;
 }
 
 type TimeframeId = '1D' | '1W' | '90D' | 'ALL';
@@ -32,7 +36,9 @@ const CRISIS_BANDS_ALL = [
   { startFrac: 760 / 845, widthFrac: 20 / 845, label: 'Tariff Shock' },
 ];
 
-export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab }: OverviewTabProps) {
+export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab, meetingDate }: OverviewTabProps) {
+  const tradingDays = calculateTradingDays(HORIZON_START_DATE, meetingDate);
+  const formattedMeetingDate = formatShortDate(meetingDate);
   const [tf, setTf] = useState<TimeframeId>('ALL');
   const [showSeries, setShowSeries] = useState({ btc: true, gld: true, sp500: true });
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -594,7 +600,7 @@ export function OverviewTab({ selectedStance, onSelectStance, onNavigateTab }: O
         <div className="flex flex-wrap items-center justify-between gap-sm mb-sm">
           <div className="flex flex-wrap items-center gap-md">
             <h2 className="font-title text-title-sm text-text-primary">
-              10,000 Simulated Futures (61 Trading Days to 29 Jan 2027)
+              10,000 Simulated Futures ({tradingDays} Trading Days to {formattedMeetingDate})
             </h2>
             <span className="font-label text-label-sm text-text-muted">
               Block-Bootstrap Strategy Tester
